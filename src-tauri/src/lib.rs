@@ -61,6 +61,7 @@ pub fn run() {
         ))
         .manage(Shots::default())
         .manage(CaptureGuard::default())
+        .manage(output::OutputLock::default())
         .register_uri_scheme_protocol(overlay::SHOT_SCHEME, |context, request| {
             overlay::serve_shot(context.app_handle(), &request)
         })

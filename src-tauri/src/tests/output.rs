@@ -1,9 +1,11 @@
-use std::path::PathBuf;
+use std::{fs, path::PathBuf};
 
 use chrono::NaiveDate;
 use tauri::ipc::InvokeBody;
 
-use crate::output::{default_filename, png_body, with_png_extension};
+use crate::output::{
+    OutputLock, default_filename, png_body, with_png_extension, write_png,
+};
 
 #[test]
 fn filename_format() {
@@ -28,6 +30,36 @@ fn png_extension_added_when_missing() {
             PathBuf::from(expected)
         );
     }
+}
+
+#[test]
+fn implicit_png_extension_does_not_replace_existing_file() {
+    let directory =
+        std::env::temp_dir().join(format!("snapit-test-output-{}", std::process::id()));
+    fs::create_dir(&directory).unwrap();
+    let picked = directory.join("screenshot");
+    let png = picked.with_extension("png");
+
+    write_png(picked.clone(), b"original").unwrap();
+    let result = write_png(picked, b"replacement");
+    let preserved = fs::read(&png).unwrap();
+    let confirmed = write_png(png.clone(), b"confirmed replacement");
+    let replaced = fs::read(png).unwrap();
+    fs::remove_dir_all(directory).unwrap();
+
+    assert!(result.unwrap_err().contains("already exists"));
+    assert_eq!(preserved, b"original");
+    confirmed.unwrap();
+    assert_eq!(replaced, b"confirmed replacement");
+}
+
+#[test]
+fn output_lock_rejects_overlapping_commands_and_can_be_reused() {
+    let output = OutputLock::default();
+    let lock = output.try_lock().unwrap();
+    assert!(output.try_lock().is_none());
+    drop(lock);
+    assert!(output.try_lock().is_some());
 }
 
 #[test]

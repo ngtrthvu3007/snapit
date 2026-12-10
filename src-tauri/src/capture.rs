@@ -14,6 +14,7 @@ use tauri::{AppHandle, Manager};
 
 use crate::{
     dialog::{show_error, to_message},
+    output::OutputLock,
     overlay,
 };
 
@@ -66,6 +67,10 @@ impl CaptureGuard {
 
 /// Chụp mọi màn hình ở luồng phụ, rồi mở overlay trên luồng chính.
 pub fn trigger(app: &AppHandle) {
+    let output = app.state::<OutputLock>();
+    let Some(_lock) = output.try_lock() else {
+        return;
+    };
     if !app.state::<CaptureGuard>().try_begin() {
         return;
     }
@@ -92,7 +97,7 @@ fn capture_and_open(app: AppHandle) {
     let main_thread_app = app.clone();
     let scheduled = app.run_on_main_thread(move || {
         if let Err(error) = overlay::open_overlays(&main_thread_app) {
-            overlay::close_overlays(main_thread_app.clone());
+            overlay::destroy_overlays(&main_thread_app);
             show_error(&main_thread_app, &to_message(error));
         }
     });

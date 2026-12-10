@@ -5,7 +5,10 @@ use tauri::{
     http::{Request, Response, StatusCode, header},
 };
 
-use crate::capture::{CaptureGuard, Shot, Shots};
+use crate::{
+    capture::{CaptureGuard, Shot, Shots},
+    output::OutputLock,
+};
 
 /// Nhãn overlay: `overlay-<lần chụp>-<số màn hình>`; trang web đọc số màn hình ở đoạn cuối.
 /// Số lần chụp giúp sự kiện "destroyed" đến muộn của lần trước không bị nhầm với lần hiện tại.
@@ -75,8 +78,15 @@ fn overlay_builder<'a>(
 /// Đóng mọi overlay và giải phóng lần chụp để phím tắt dùng lại được.
 #[tauri::command]
 pub fn close_overlays(app: AppHandle) {
-    overlay_windows(&app).for_each(|window| drop(window.destroy()));
-    release_capture(&app);
+    let output = app.state::<OutputLock>();
+    if let Some(_lock) = output.try_lock() {
+        destroy_overlays(&app);
+    }
+}
+
+pub fn destroy_overlays(app: &AppHandle) {
+    overlay_windows(app).for_each(|window| drop(window.destroy()));
+    release_capture(app);
 }
 
 /// Bỏ ảnh đóng băng và cho phép lần chụp tiếp theo.
