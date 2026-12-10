@@ -1,4 +1,9 @@
-use std::path::PathBuf;
+use std::{
+    fs::OpenOptions,
+    io::{self, Write},
+    path::{Path, PathBuf},
+    sync::{Mutex, MutexGuard},
+};
 
 use chrono::{Local, NaiveDateTime};
 use tauri::{
@@ -11,13 +16,23 @@ use tauri_plugin_dialog::DialogExt;
 
 use crate::{
     dialog::to_message,
-    overlay::{close_overlays, hide_overlays, show_overlays},
+    overlay::{destroy_overlays, hide_overlays, show_overlays},
 };
 
 const PNG_FILTER_NAME: &str = "PNG";
 const PNG_EXTENSION: &str = "png";
 const FILENAME_FORMAT: &str = "Snapit_%Y-%m-%d_%H-%M-%S.png";
 const BAD_BODY_MESSAGE: &str = "expected PNG bytes";
+
+/// Copy và Save đều tác động lên mọi overlay, nên phải dùng chung một khoá.
+#[derive(Default)]
+pub struct OutputLock(Mutex<()>);
+
+impl OutputLock {
+    pub fn try_lock(&self) -> Option<MutexGuard<'_, ()>> {
+        self.0.try_lock().ok()
+    }
+}
 
 pub fn default_filename(time: NaiveDateTime) -> String {
     time.format(FILENAME_FORMAT).to_string()
@@ -52,6 +67,10 @@ pub(crate) fn with_png_extension(path: PathBuf) -> PathBuf {
 /// (hộp thoại hệ thống sẽ bị overlay che). async → chạy ngoài luồng chính.
 #[tauri::command]
 pub async fn copy_png(app: AppHandle, request: Request<'_>) -> Result<(), String> {
+    let output = app.state::<OutputLock>();
+    let Some(_lock) = output.try_lock() else {
+        return Ok(());
+    };
     let png = png_body(request.body())?;
 
     let image = image::load_from_memory(&png)
@@ -63,7 +82,7 @@ pub async fn copy_png(app: AppHandle, request: Request<'_>) -> Result<(), String
         .write_image(&Image::new_owned(image.into_raw(), width, height))
         .map_err(|error| format!("Copy failed: {error}"))?;
 
-    close_overlays(app);
+    destroy_overlays(&app);
     Ok(())
 }
 
@@ -72,13 +91,17 @@ pub async fn copy_png(app: AppHandle, request: Request<'_>) -> Result<(), String
 /// Trả về false khi người dùng huỷ.
 #[tauri::command]
 pub async fn save_png(app: AppHandle, request: Request<'_>) -> Result<bool, String> {
+    let output = app.state::<OutputLock>();
+    let Some(_lock) = output.try_lock() else {
+        return Ok(false);
+    };
     let png = png_body(request.body())?;
 
     hide_overlays(&app);
     let result = ask_and_write(&app, &png);
 
     match result {
-        Ok(true) => close_overlays(app),
+        Ok(true) => destroy_overlays(&app),
         _ => show_overlays(&app),
     }
 
@@ -101,9 +124,36 @@ fn ask_and_write(app: &AppHandle, png: &[u8]) -> Result<bool, String> {
         return Ok(false);
     };
 
-    let path = with_png_extension(picked.into_path().map_err(to_message)?);
-    std::fs::write(&path, png)
-        .map_err(|error| format!("Could not save {}: {error}", path.display()))?;
-
+    write_png(picked.into_path().map_err(to_message)?, png)?;
     Ok(true)
+}
+
+pub(crate) fn write_png(picked: PathBuf, png: &[u8]) -> Result<(), String> {
+    let path = with_png_extension(picked.clone());
+    if path == picked {
+        // Hộp thoại đã xác nhận đích chính xác.
+        return std::fs::write(&path, png).map_err(|error| save_error(&path, error));
+    }
+
+    // Hộp thoại chỉ kiểm tra tên gốc, nên đích có thêm .png phải là file mới.
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+        .map_err(|error| {
+            if error.kind() == io::ErrorKind::AlreadyExists {
+                format!(
+                    "{} already exists. Choose a different name or select the full PNG filename to replace it.",
+                    path.display()
+                )
+            } else {
+                save_error(&path, error)
+            }
+        })?;
+    file.write_all(png)
+        .map_err(|error| save_error(&path, error))
+}
+
+fn save_error(path: &Path, error: io::Error) -> String {
+    format!("Could not save {}: {error}", path.display())
 }
