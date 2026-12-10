@@ -7,6 +7,13 @@ export type Rect = { x: number; y: number; width: number; height: number };
 /** Số pixel ảnh thật trên mỗi CSS pixel, tách theo từng trục. */
 export type Scale = { x: number; y: number };
 
+/** Làm tròn về lưới pixel thiết bị. Wayland cho toạ độ chuột lẻ (1/256 px); vùng chọn
+ * lệch nửa pixel làm ảnh trong vùng, khung và toolbar bị nội suy → mờ. */
+export const snapToPixel = (point: Point, pixelRatio: number): Point => ({
+  x: Math.round(point.x * pixelRatio) / pixelRatio,
+  y: Math.round(point.y * pixelRatio) / pixelRatio,
+});
+
 export type Edge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
 
 /** Thứ được nắm khi bấm lên vùng chọn: một cạnh/góc, hoặc cả vùng. */

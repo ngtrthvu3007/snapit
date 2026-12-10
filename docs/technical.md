@@ -116,18 +116,18 @@ Phần cần phần cứng thật (chụp, clipboard, nhiều màn hình, Waylan
 
 ## Ra bản mới
 
-GitHub Actions lo hết (`.github/workflows/release.yml`):
+GitHub Actions build bộ cài và đưa lên draft release (`.github/workflows/release.yml`):
 
 ```sh
 npm version 0.2.0          # sửa version trong package.json + tạo tag v0.2.0
 git push --follow-tags     # đẩy code + tag
 ```
 
-Khoảng 10–15 phút sau, trang Releases có bản `v0.2.0` với `.dmg` (universal), `.deb`, `.AppImage`. Người dùng tự tải, không cần nhắn ai.
+Đợi cả hai job macOS và Linux pass, rồi tải `.dmg` (universal), `.deb` và `.AppImage` từ draft. Cài thử và kiểm tra luồng chụp, copy, lưu và chụp lại theo [checklist](./testing.md) trước khi bấm **Publish release**.
 
 - Phiên bản chỉ khai ở `package.json` (`tauri.conf.json` trỏ sang đó).
 - Bản Mac ký ad-hoc (`signingIdentity: "-"`): miễn phí, tránh lỗi "app is damaged" khi tải từ mạng; người dùng vẫn phải "Open Anyway" lần đầu. Muốn hết bước đó thì cần Apple Developer ID ($99/năm).
-- Workflow chạy `npm test` trước khi build; test đỏ thì không ra bản.
+- Mỗi job chạy cả test TypeScript lẫn Rust trước khi build.
 - Repo private: phút build trên macOS tính x10, mỗi lần ra bản tốn ~100–200 phút trong 2.000 phút miễn phí/tháng.
 
 Build tay trên máy (khi cần thử bản cài):

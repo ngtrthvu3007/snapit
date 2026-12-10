@@ -9,6 +9,7 @@ import {
   rectFromPoints,
   type Scale,
   settleSelection,
+  snapToPixel,
 } from "./geometry";
 import { renderScene } from "./renderer";
 import {
@@ -44,10 +45,8 @@ type SelectionDrag = {
   original: Rect | null;
 };
 
-const pointOf = (event: PointerEvent): Point => ({
-  x: event.clientX,
-  y: event.clientY,
-});
+const pointOf = (event: PointerEvent): Point =>
+  snapToPixel({ x: event.clientX, y: event.clientY }, devicePixelRatio);
 
 const delta = (from: Point, to: Point): Point => ({
   x: to.x - from.x,

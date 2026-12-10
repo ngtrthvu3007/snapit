@@ -40,7 +40,11 @@ export function mountToolbar(editor: Editor, actions: ToolbarActions) {
   const toolbar = createElement("div", { id: ID.toolbar });
 
   const addButton = (icon: string, title: string, onClick: () => void) => {
-    const button = createElement("button", { text: icon, title });
+    const button = createElement("button", { title });
+    if (icon) {
+      // icon là hằng số trong constants.ts, không phải dữ liệu người dùng
+      button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
+    }
     button.addEventListener("click", onClick);
     toolbar.append(button);
     return button;

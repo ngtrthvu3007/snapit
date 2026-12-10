@@ -1,5 +1,6 @@
 use tauri::{
     AppHandle,
+    image::Image,
     menu::{CheckMenuItem, Menu, MenuItem},
     tray::TrayIconBuilder,
 };
@@ -11,6 +12,7 @@ use crate::{
 };
 
 const TRAY_ID: &str = "tray";
+const TRAY_ICON_PNG: &[u8] = include_bytes!("../icons/128x128@2x.png");
 
 /// Id các mục menu.
 mod item_id {
@@ -47,13 +49,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
 
     let menu =
         Menu::with_items(app, &[&capture, &change_hotkey, &start_at_login, &quit])?;
-    let icon = app
-        .default_window_icon()
-        .expect("bundle has an icon")
-        .clone();
-
     TrayIconBuilder::with_id(TRAY_ID)
-        .icon(icon)
+        .icon(tray_icon()?)
         .menu(&menu)
         .on_menu_event(move |app, event| match event.id.as_ref() {
             item_id::CAPTURE => capture::trigger(app),
@@ -67,6 +64,16 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         .build(app)?;
 
     Ok(())
+}
+
+/// Icon mặc định là PNG đầu tiên trong bundle (32px) → mờ trên màn hình HiDPI.
+/// File 256px là PNG bảng màu nên `include_image!` không nhận, phải giải mã ra RGBA.
+fn tray_icon() -> tauri::Result<Image<'static>> {
+    let rgba = image::load_from_memory(TRAY_ICON_PNG)
+        .map_err(|error| tauri::Error::Anyhow(error.into()))?
+        .into_rgba8();
+    let (width, height) = rgba.dimensions();
+    Ok(Image::new_owned(rgba.into_raw(), width, height))
 }
 
 fn open_settings(app: &AppHandle) {

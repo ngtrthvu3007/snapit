@@ -29,6 +29,8 @@ Click the active tool again to turn it off; dragging inside the selection then m
 
 **Typing text:** pick **T**, click where you want it. <kbd>Enter</kbd> to place it, <kbd>Shift</kbd> <kbd>Enter</kbd> for a new line, <kbd>Esc</kbd> to drop it.
 
+While the text box has focus, the copy shortcut copies selected text. Click **Copy** in the toolbar to include the text you are typing in the copied image.
+
 ## Shortcuts
 
 | What | macOS | Linux |

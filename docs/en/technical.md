@@ -116,18 +116,18 @@ What needs real hardware (capture, clipboard, several monitors, Wayland) is in t
 
 ## Shipping a release
 
-GitHub Actions does it all (`.github/workflows/release.yml`):
+GitHub Actions builds the installers and uploads them to a draft release (`.github/workflows/release.yml`):
 
 ```sh
 npm version 0.2.0          # bumps package.json + creates tag v0.2.0
 git push --follow-tags     # pushes code + tag
 ```
 
-About 10–15 minutes later the Releases page has `v0.2.0` with a `.dmg` (universal), `.deb` and `.AppImage`. People download it themselves, nobody has to ping you.
+Wait for the macOS and Linux jobs to pass, then download the universal `.dmg`, `.deb` and `.AppImage` from the draft. Install them and follow the [test checklist](./testing.md) to verify capture, copy, save and repeat capture before clicking **Publish release**.
 
 - The version only lives in `package.json` (`tauri.conf.json` points at it).
 - The Mac build is ad-hoc signed (`signingIdentity: "-"`): free, and avoids "app is damaged" on downloads; users still click "Open Anyway" the first time. Getting rid of that needs an Apple Developer ID ($99/year).
-- The workflow runs `npm test` first; red tests, no release.
+- Each job runs the TypeScript and Rust tests before building.
 - Private repo: macOS build minutes count 10×, so a release costs roughly 100–200 of the 2,000 free minutes a month.
 
 Building by hand (to try an installer):
