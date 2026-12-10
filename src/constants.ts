@@ -81,17 +81,28 @@ export const TEXT = {
   lineHeight: 1.25,
 } as const;
 
+// Icon toolbar: phần trong của một SVG 24×24 nét `currentColor` (toolbar.ts bọc thẻ <svg>).
+// Không dùng ký tự Unicode vì mỗi máy lấy từ một font khác, trên Linux bị mảnh và mờ.
 export const TOOLS: { tool: Tool; icon: string; name: string }[] = [
-  { tool: "pen", icon: "✎", name: "Pen" },
-  { tool: "line", icon: "╱", name: "Line" },
-  { tool: "arrow", icon: "➚", name: "Arrow" },
-  { tool: "rect", icon: "▭", name: "Rectangle" },
-  { tool: "marker", icon: "▮", name: "Marker" },
-  { tool: "text", icon: "T", name: "Text" },
+  { tool: "pen", icon: '<path d="M16 4l4 4L9 19H5v-4z"/>', name: "Pen" },
+  { tool: "line", icon: '<path d="M5 19L19 5"/>', name: "Line" },
+  { tool: "arrow", icon: '<path d="M5 19L19 5M10 5h9v9"/>', name: "Arrow" },
+  {
+    tool: "rect",
+    icon: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
+    name: "Rectangle",
+  },
+  { tool: "marker", icon: '<path d="M4 20h16M8 16l-2-2 9-9 4 4-9 9z"/>', name: "Marker" },
+  { tool: "text", icon: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>', name: "Text" },
 ];
 
-/** Biểu tượng các nút hành động trên toolbar. */
-export const ACTION_ICON = { undo: "↶", copy: "⧉", save: "⤓", close: "✕" } as const;
+/** Icon các nút hành động trên toolbar, cùng dạng với TOOLS. */
+export const ACTION_ICON = {
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>',
+  save: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+} as const;
 
 // ── Phím tắt trong overlay ────────────────────────────────
 

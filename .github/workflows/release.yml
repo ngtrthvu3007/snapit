@@ -1,4 +1,4 @@
-# Push tag dạng v1.2.3 → build Mac (universal) + Linux → đưa file cài lên GitHub Releases.
+# Push tag dạng v1.2.3 → build Mac (universal) + Linux → upload vào draft release.
 # Ra bản mới: `npm version 1.2.3 && git push --follow-tags`
 name: Release
 
@@ -52,6 +52,8 @@ jobs:
 
       - run: npm test
 
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -59,4 +61,5 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: Snapit ${{ github.ref_name }}
           releaseBody: Tải file theo máy bên dưới. Hướng dẫn cài xem README.
+          releaseDraft: true
           args: ${{ matrix.args }}

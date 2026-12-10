@@ -29,6 +29,8 @@ Bấm lại công cụ đang chọn để tắt nó; lúc đó kéo bên trong v
 
 **Gõ chữ:** chọn công cụ **T**, click vào chỗ cần gõ. <kbd>Enter</kbd> để chốt, <kbd>Shift</kbd> <kbd>Enter</kbd> để xuống dòng, <kbd>Esc</kbd> để bỏ.
 
+Khi ô chữ đang được chọn, phím copy dùng để sao chép chữ. Bấm **Copy** trên thanh công cụ để chốt chữ đang gõ và copy ảnh.
+
 ## Phím tắt
 
 | Việc | macOS | Linux |

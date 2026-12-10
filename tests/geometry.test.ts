@@ -3,6 +3,7 @@ import {
   applyDrag,
   hitHandle,
   isValidSelection,
+  snapToPixel,
   rectFromPoints,
   settleSelection,
 } from "../src/geometry";
@@ -78,4 +79,10 @@ test("settleSelection reverts a resize that collapsed the selection", () => {
   expect(settleSelection({ x: 0, y: 1, width: 0, height: 50 }, original)).toEqual(
     original,
   );
+});
+
+test("pointer points snap to the device pixel grid", () => {
+  expect(snapToPixel({ x: 40.37, y: 60.61 }, 1)).toEqual({ x: 40, y: 61 });
+  expect(snapToPixel({ x: 40.37, y: 60.61 }, 2)).toEqual({ x: 40.5, y: 60.5 });
+  expect(snapToPixel({ x: 10.3, y: 10.5 }, 1.25)).toEqual({ x: 10.4, y: 10.4 });
 });
