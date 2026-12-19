@@ -155,7 +155,8 @@ export class Editor {
       this.startAnnotation(this.tool, point);
     } else if (handle) {
       this.drag = { handle, start: point, original: this.selection };
-    } else if (this.canStartNewSelection()) {
+    } else if (this.shapes.length === 0) {
+      // once something is drawn, clicking outside must not throw it away
       this.drag = { handle: "new", start: point, original: null };
     } else {
       return;
@@ -196,11 +197,6 @@ export class Editor {
 
   private handleAt(point: Point): Handle | null {
     return this.selection && hitHandle(this.selection, point);
-  }
-
-  /** Once something is drawn, clicking outside must not throw it away. */
-  private canStartNewSelection(): boolean {
-    return this.shapes.length === 0;
   }
 
   private startAnnotation(tool: Tool, point: Point) {

@@ -36,8 +36,8 @@ Another app owns that key. Pick a different one from the menu bar → **Change h
 
 The settings file has a syntax error. Snapit runs with the defaults and leaves the file alone. Fix the file, or delete it and Snapit creates a new one:
 
-- macOS: `~/Library/Application Support/com.snapit.app/config.json`
-- Linux: `~/.config/com.snapit.app/config.json`
+- macOS: `~/Library/Application Support/io.github.ngtrthvu3007.Snapit/config.json`
+- Linux: `~/.config/io.github.ngtrthvu3007.Snapit/config.json`
 
 ## Is there a Windows version, or upload-and-share links?
 

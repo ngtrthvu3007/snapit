@@ -20,7 +20,6 @@ use tauri_plugin_autostart::MacosLauncher;
 
 /// `snapit --capture` starts a capture (in the running instance, if any).
 const CAPTURE_FLAG: &str = "--capture";
-const BROKEN_CONFIG_MESSAGE: &str = "Ignoring broken settings, using defaults.";
 
 fn wants_capture(arguments: &[String]) -> bool {
     arguments.iter().any(|argument| argument == CAPTURE_FLAG)
@@ -36,7 +35,10 @@ fn load_config(app: &AppHandle) -> tauri::Result<config::Config> {
             config
         }
         Err(message) => {
-            dialog::show_error(app, &format!("{BROKEN_CONFIG_MESSAGE}\n{message}"));
+            dialog::show_error(
+                app,
+                &format!("Ignoring broken settings, using defaults.\n{message}"),
+            );
             config::Config::default()
         }
     };
@@ -46,7 +48,6 @@ fn load_config(app: &AppHandle) -> tauri::Result<config::Config> {
     Ok(config)
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
         // must come first: a second launch forwards its args here and exits

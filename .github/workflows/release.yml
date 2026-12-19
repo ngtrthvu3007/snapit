@@ -75,4 +75,5 @@ jobs:
 
             **Known issue:** on some Wayland sessions the Save dialog and the next capture don't get keyboard focus by themselves; click once.
           releaseDraft: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
           args: ${{ matrix.args }}
