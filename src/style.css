@@ -83,7 +83,7 @@ canvas {
 #toolbar .swatch {
   width: var(--swatch-size);
   height: var(--swatch-size);
-  /* chừa chỗ cho vòng 4px của ô đang chọn, không đè ô bên cạnh */
+  /* leave room for the selected swatch's 4px ring so it doesn't cover its neighbour */
   margin: 0 3px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
@@ -108,7 +108,7 @@ canvas {
   background: var(--toolbar-separator);
 }
 
-/* font, cỡ, màu, line-height đặt trong text-input.ts để khớp đúng chữ vẽ trên canvas */
+/* font, size, colour and line-height are set in text-input.ts to match the canvas text */
 .text-input {
   position: fixed;
   margin: 0;

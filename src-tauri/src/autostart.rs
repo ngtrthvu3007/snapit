@@ -12,9 +12,9 @@ pub fn is_enabled(app: &AppHandle) -> bool {
     app.autolaunch().is_enabled().unwrap_or(false)
 }
 
-/// Mặc định bật khởi động cùng máy, nhưng chỉ ở lần chạy đầu: ai đã tắt thì giữ nguyên.
-/// Nếu đang bật thì đăng ký lại để login item theo app khi app bị di chuyển (vd lần đầu chạy từ DMG).
-/// Bản dev không bao giờ đụng tới login item.
+/// Enables autostart on first run only, so a user who turned it off keeps it off.
+/// Re-registers when enabled so the login item follows a moved app (e.g. first run from the DMG).
+/// Dev builds never touch the login item.
 pub fn init(app: &AppHandle, config_directory: &Path, config: Config) {
     if cfg!(debug_assertions) {
         return;
@@ -40,8 +40,8 @@ pub fn init(app: &AppHandle, config_directory: &Path, config: Config) {
     }
 }
 
-/// Đảo trạng thái "Start at login", trả về trạng thái mới.
-/// Đọc trạng thái thật thay vì dấu check trên menu (mỗi nền tảng đổi dấu vào lúc khác nhau).
+/// Flips "Start at login" and returns the new state, read from the system
+/// rather than the menu check mark (platforms update it at different times).
 pub fn toggle(app: &AppHandle) -> bool {
     let launcher = app.autolaunch();
 

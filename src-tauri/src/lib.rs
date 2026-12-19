@@ -1,5 +1,5 @@
-//! Snapit: app nằm ở tray → phím tắt → overlay màn hình đóng băng → copy/lưu.
-//! File này chỉ nối các phần lại với nhau.
+//! Snapit: tray app → hotkey → frozen-screen overlay → copy/save.
+//! This file only wires the modules together.
 
 mod autostart;
 mod capture;
@@ -18,17 +18,14 @@ use capture::{CaptureGuard, Shots};
 use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
 
-/// `snapit --capture` bắt đầu chụp (trong instance đang chạy, nếu có).
+/// `snapit --capture` starts a capture (in the running instance, if any).
 const CAPTURE_FLAG: &str = "--capture";
-const BROKEN_CONFIG_MESSAGE: &str = "Ignoring broken settings, using defaults.";
 
-fn wants_capture<S: AsRef<str>>(arguments: &[S]) -> bool {
-    arguments
-        .iter()
-        .any(|argument| argument.as_ref() == CAPTURE_FLAG)
+fn wants_capture(arguments: &[String]) -> bool {
+    arguments.iter().any(|argument| argument == CAPTURE_FLAG)
 }
 
-/// Đọc config; file hỏng thì báo lỗi và dùng mặc định, không đụng tới file và autostart.
+/// A broken config is reported and replaced by defaults, without touching the file or autostart.
 fn load_config(app: &AppHandle) -> tauri::Result<config::Config> {
     let directory = app.path().app_config_dir()?;
 
@@ -38,7 +35,10 @@ fn load_config(app: &AppHandle) -> tauri::Result<config::Config> {
             config
         }
         Err(message) => {
-            dialog::show_error(app, &format!("{BROKEN_CONFIG_MESSAGE}\n{message}"));
+            dialog::show_error(
+                app,
+                &format!("Ignoring broken settings, using defaults.\n{message}"),
+            );
             config::Config::default()
         }
     };
@@ -48,10 +48,9 @@ fn load_config(app: &AppHandle) -> tauri::Result<config::Config> {
     Ok(config)
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
-        // phải đứng đầu: lần mở thứ hai chuyển tham số sang đây rồi thoát
+        // must come first: a second launch forwards its args here and exits
         .plugin(tauri_plugin_single_instance::init(on_second_instance))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -78,7 +77,7 @@ pub fn run() {
         .expect("error while building tauri application");
 
     app.run(|_app, event| {
-        // vẫn chạy ở tray khi overlay cuối cùng đóng
+        // keep running in the tray when the last overlay closes
         if let RunEvent::ExitRequested {
             code: None, api, ..
         } = event
@@ -89,7 +88,7 @@ pub fn run() {
 }
 
 fn setup(app: &AppHandle) -> tauri::Result<()> {
-    // chỉ có icon tray, không có icon Dock
+    // tray icon only, no Dock icon
     #[cfg(target_os = "macos")]
     app.set_activation_policy(tauri::ActivationPolicy::Accessory)?;
 

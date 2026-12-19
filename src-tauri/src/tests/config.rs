@@ -1,10 +1,8 @@
 use std::path::PathBuf;
 
-use crate::config::{
-    Config, default_hotkey, file_path, is_wayland, load, save, with_hotkey,
-};
+use crate::config::{Config, DEFAULT_HOTKEY, file_path, load, save, with_hotkey};
 
-/// Thư mục tạm riêng cho từng test, đã dọn sạch.
+/// A fresh, empty temp directory per test.
 fn temporary_directory(name: &str) -> PathBuf {
     let directory =
         std::env::temp_dir().join(format!("snapit-test-{name}-{}", std::process::id()));
@@ -27,7 +25,7 @@ fn config(hotkey: &str, autostart_initialized: bool) -> Config {
 #[test]
 fn missing_config_gives_default() {
     let loaded = load(&temporary_directory("missing")).unwrap();
-    assert_eq!(loaded.hotkey, default_hotkey());
+    assert_eq!(loaded.hotkey, DEFAULT_HOTKEY);
     assert!(!loaded.autostart_initialized);
 }
 
@@ -35,7 +33,7 @@ fn missing_config_gives_default() {
 fn invalid_config_is_an_error() {
     let directory = temporary_directory("invalid");
     write_config(&directory, "{oops");
-    // lỗi gõ không được bị coi là lần chạy đầu (sẽ ghi đè file và bật lại autostart)
+    // a typo must not count as a first run (that would overwrite the file and re-enable autostart)
     assert!(load(&directory).is_err());
 }
 
@@ -63,13 +61,6 @@ fn with_hotkey_keeps_other_settings() {
 
 #[test]
 fn with_hotkey_on_broken_file_does_not_retrigger_first_launch() {
-    // file hỏng bị thay, nhưng không được giống lần chạy đầu (sẽ bật lại autostart)
+    // a broken file is replaced, but not with first-run state (that would re-enable autostart)
     assert_eq!(with_hotkey(Err("bad".into()), "F2"), config("F2", true));
-}
-
-#[test]
-fn wayland_detect() {
-    assert!(is_wayland(Some("wayland")));
-    assert!(!is_wayland(Some("x11")));
-    assert!(!is_wayland(None));
 }

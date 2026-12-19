@@ -1,37 +1,47 @@
 import { EDGE_GRAB_TOLERANCE, MIN_SELECTION_SIZE } from "./constants";
 
-export type Point = { x: number; y: number };
+export type Point = { left: number; top: number };
 
-export type Rect = { x: number; y: number; width: number; height: number };
+export type Rect = { left: number; top: number; width: number; height: number };
 
-/** Số pixel ảnh thật trên mỗi CSS pixel, tách theo từng trục. */
-export type Scale = { x: number; y: number };
+/** Image pixels per CSS pixel, per axis. */
+export type Scale = { width: number; height: number };
 
-/** Làm tròn về lưới pixel thiết bị. Wayland cho toạ độ chuột lẻ (1/256 px); vùng chọn
- * lệch nửa pixel làm ảnh trong vùng, khung và toolbar bị nội suy → mờ. */
+/** Movement in CSS px. */
+export type Offset = { horizontal: number; vertical: number };
+
+/** Snap to device pixels. Wayland reports fractional pointer coords (1/256 px), and a
+ * half-pixel offset blurs the selection, frame and toolbar. */
 export const snapToPixel = (point: Point, pixelRatio: number): Point => ({
-  x: Math.round(point.x * pixelRatio) / pixelRatio,
-  y: Math.round(point.y * pixelRatio) / pixelRatio,
+  left: Math.round(point.left * pixelRatio) / pixelRatio,
+  top: Math.round(point.top * pixelRatio) / pixelRatio,
 });
 
-export type Edge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
+type Edge =
+  | "top"
+  | "bottom"
+  | "left"
+  | "right"
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right";
 
-/** Thứ được nắm khi bấm lên vùng chọn: một cạnh/góc, hoặc cả vùng. */
 export type Handle = Edge | "move";
 
 type Edges = { left: number; top: number; right: number; bottom: number };
 
 const toEdges = (rect: Rect): Edges => ({
-  left: rect.x,
-  top: rect.y,
-  right: rect.x + rect.width,
-  bottom: rect.y + rect.height,
+  left: rect.left,
+  top: rect.top,
+  right: rect.left + rect.width,
+  bottom: rect.top + rect.height,
 });
 
-/** Dựng rect từ 4 cạnh bất kỳ thứ tự (kéo ngược vẫn ra rect dương). */
+/** Any edge order gives a positive rect, so dragging backwards works. */
 const fromEdges = ({ left, top, right, bottom }: Edges): Rect => ({
-  x: Math.min(left, right),
-  y: Math.min(top, bottom),
+  left: Math.min(left, right),
+  top: Math.min(top, bottom),
   width: Math.abs(right - left),
   height: Math.abs(bottom - top),
 });
@@ -40,21 +50,21 @@ export const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
 export const rectFromPoints = (start: Point, end: Point): Rect =>
-  fromEdges({ left: start.x, top: start.y, right: end.x, bottom: end.y });
+  fromEdges({ left: start.left, top: start.top, right: end.left, bottom: end.top });
 
 export const isValidSelection = (rect: Rect) =>
   rect.width >= MIN_SELECTION_SIZE && rect.height >= MIN_SELECTION_SIZE;
 
-/** Vùng chọn sau khi kéo xong: quá nhỏ thì quay về `fallback` (không có, hoặc rect trước khi resize). */
+/** Too small after a drag: revert to `fallback` (null, or the rect before resizing). */
 export const settleSelection = (rect: Rect, fallback: Rect | null) =>
   isValidSelection(rect) ? rect : fallback;
 
 export const clampPoint = (point: Point, bounds: Rect): Point => ({
-  x: clamp(point.x, bounds.x, bounds.x + bounds.width),
-  y: clamp(point.y, bounds.y, bounds.y + bounds.height),
+  left: clamp(point.left, bounds.left, bounds.left + bounds.width),
+  top: clamp(point.top, bounds.top, bounds.top + bounds.height),
 });
 
-/** Tên cạnh mà `value` nằm sát (cạnh đầu ưu tiên), hoặc "" nếu không sát cạnh nào. */
+/** The edge `value` is near (first wins), or "". */
 function nearEdge<Name extends string>(
   value: number,
   [first, second]: [number, number],
@@ -72,7 +82,7 @@ function nearEdge<Name extends string>(
   return "";
 }
 
-/** Cạnh nắm được trên toàn bộ chiều dài, góc là nơi hai cạnh gặp nhau. */
+/** Edges are grabbable along their full length; corners are where two meet. */
 export function hitHandle(
   rect: Rect,
   point: Point,
@@ -80,39 +90,59 @@ export function hitHandle(
 ): Handle | null {
   const edges = toEdges(rect);
 
-  const insideX = point.x >= edges.left - tolerance && point.x <= edges.right + tolerance;
-  const insideY = point.y >= edges.top - tolerance && point.y <= edges.bottom + tolerance;
-  if (!insideX || !insideY) {
+  const insideHorizontally =
+    point.left >= edges.left - tolerance && point.left <= edges.right + tolerance;
+  const insideVertically =
+    point.top >= edges.top - tolerance && point.top <= edges.bottom + tolerance;
+  if (!insideHorizontally || !insideVertically) {
     return null;
   }
 
-  const vertical = nearEdge(point.y, [edges.top, edges.bottom], ["n", "s"], tolerance);
-  const horizontal = nearEdge(point.x, [edges.left, edges.right], ["w", "e"], tolerance);
+  const vertical = nearEdge(
+    point.top,
+    [edges.top, edges.bottom],
+    ["top", "bottom"],
+    tolerance,
+  );
+  const horizontal = nearEdge(
+    point.left,
+    [edges.left, edges.right],
+    ["left", "right"],
+    tolerance,
+  );
 
-  const edge = `${vertical}${horizontal}`;
+  const edge = [vertical, horizontal].filter(Boolean).join("-");
   return edge ? (edge as Edge) : "move";
 }
 
-/** Di chuyển rect, luôn giữ trọn trong bounds. */
-export const moveRect = (rect: Rect, delta: Point, bounds: Rect): Rect => ({
+/** Keeps the rect fully inside bounds. */
+const moveRect = (rect: Rect, delta: Offset, bounds: Rect): Rect => ({
   ...rect,
-  x: clamp(rect.x + delta.x, bounds.x, bounds.x + bounds.width - rect.width),
-  y: clamp(rect.y + delta.y, bounds.y, bounds.y + bounds.height - rect.height),
+  left: clamp(
+    rect.left + delta.horizontal,
+    bounds.left,
+    bounds.left + bounds.width - rect.width,
+  ),
+  top: clamp(
+    rect.top + delta.vertical,
+    bounds.top,
+    bounds.top + bounds.height - rect.height,
+  ),
 });
 
-/** Kéo một cạnh/góc; kéo qua cạnh đối diện thì rect lật lại. Kết quả bị cắt trong bounds. */
-export function resizeRect(rect: Rect, edge: Edge, delta: Point, bounds: Rect): Rect {
+/** Dragging past the opposite edge flips the rect; the result is clipped to bounds. */
+function resizeRect(rect: Rect, edge: Edge, delta: Offset, bounds: Rect): Rect {
   const edges = toEdges(rect);
 
-  if (edge.includes("n")) edges.top += delta.y;
-  if (edge.includes("s")) edges.bottom += delta.y;
-  if (edge.includes("w")) edges.left += delta.x;
-  if (edge.includes("e")) edges.right += delta.x;
+  if (edge.includes("top")) edges.top += delta.vertical;
+  if (edge.includes("bottom")) edges.bottom += delta.vertical;
+  if (edge.includes("left")) edges.left += delta.horizontal;
+  if (edge.includes("right")) edges.right += delta.horizontal;
 
   return intersect(fromEdges(edges), bounds);
 }
 
-export function applyDrag(rect: Rect, handle: Handle, delta: Point, bounds: Rect): Rect {
+export function applyDrag(rect: Rect, handle: Handle, delta: Offset, bounds: Rect): Rect {
   if (handle === "move") {
     return moveRect(rect, delta, bounds);
   }

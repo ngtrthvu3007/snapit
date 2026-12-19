@@ -1,5 +1,5 @@
-// Chạy trang cài đặt hotkey trong trình duyệt thường, IPC giả lập (không cần Tauri).
-// Mở http://localhost:1420/dev/settings-preview.html khi `npm run dev` đang chạy. Thêm ?wayland để xem nhánh Wayland.
+// Hotkey settings page in a plain browser with fake IPC, no Tauri.
+// Open http://localhost:1420/dev/settings-preview.html while `npm run dev` runs; add ?wayland for the Wayland view.
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 
 const TAKEN_HOTKEY = "Command+KeyQ";
@@ -20,7 +20,7 @@ mockIPC((command, args) => {
 });
 (window as unknown as { snapitState: typeof state }).snapitState = state;
 
-// trang thật đọc HTML từ settings.html
+// the real page gets this HTML from settings.html
 document.body.innerHTML = new DOMParser().parseFromString(
   await (await fetch("/settings.html")).text(),
   "text/html",

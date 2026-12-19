@@ -1,6 +1,7 @@
 {
   "name": "snapit",
   "private": true,
+  "license": "MIT",
   "version": "1.0.0",
   "type": "module",
   "config": {
@@ -9,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "tauri": "tauri",
     "format": "prettier --write . && cargo fmt --manifest-path src-tauri/Cargo.toml",
     "docs:dev": "vitepress dev docs",

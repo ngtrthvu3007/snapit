@@ -11,37 +11,19 @@ use crate::{
     settings,
 };
 
-const TRAY_ID: &str = "tray";
 const TRAY_ICON_PNG: &[u8] = include_bytes!("../icons/128x128@2x.png");
 
-/// Id các mục menu.
-mod item_id {
-    pub const CAPTURE: &str = "capture";
-    pub const CHANGE_HOTKEY: &str = "hotkey";
-    pub const START_AT_LOGIN: &str = "autostart";
-    pub const QUIT: &str = "quit";
-}
-
-/// Nhãn các mục menu.
-mod item_label {
-    pub const CAPTURE: &str = "Capture";
-    pub const CHANGE_HOTKEY: &str = "Change hotkey…";
-    pub const START_AT_LOGIN: &str = "Start at login";
-    pub const QUIT: &str = "Quit";
-}
-
-/// Icon trên tray / menu bar: Capture, Change hotkey…, Start at login ✓, Quit.
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let item =
         |id: &str, label: &str| MenuItem::with_id(app, id, label, true, None::<&str>);
 
-    let capture = item(item_id::CAPTURE, item_label::CAPTURE)?;
-    let change_hotkey = item(item_id::CHANGE_HOTKEY, item_label::CHANGE_HOTKEY)?;
-    let quit = item(item_id::QUIT, item_label::QUIT)?;
+    let capture = item("capture", "Capture")?;
+    let change_hotkey = item("hotkey", "Change hotkey…")?;
+    let quit = item("quit", "Quit")?;
     let start_at_login = CheckMenuItem::with_id(
         app,
-        item_id::START_AT_LOGIN,
-        item_label::START_AT_LOGIN,
+        "autostart",
+        "Start at login",
         true,
         autostart::is_enabled(app),
         None::<&str>,
@@ -49,16 +31,16 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
 
     let menu =
         Menu::with_items(app, &[&capture, &change_hotkey, &start_at_login, &quit])?;
-    TrayIconBuilder::with_id(TRAY_ID)
+    TrayIconBuilder::with_id("tray")
         .icon(tray_icon()?)
         .menu(&menu)
         .on_menu_event(move |app, event| match event.id.as_ref() {
-            item_id::CAPTURE => capture::trigger(app),
-            item_id::CHANGE_HOTKEY => open_settings(app),
-            item_id::START_AT_LOGIN => {
+            "capture" => capture::trigger(app),
+            "hotkey" => open_settings(app),
+            "autostart" => {
                 let _ = start_at_login.set_checked(autostart::toggle(app));
             }
-            item_id::QUIT => app.exit(0),
+            "quit" => app.exit(0),
             _ => {}
         })
         .build(app)?;
@@ -66,8 +48,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Icon mặc định là PNG đầu tiên trong bundle (32px) → mờ trên màn hình HiDPI.
-/// File 256px là PNG bảng màu nên `include_image!` không nhận, phải giải mã ra RGBA.
+/// The default icon is the bundle's first PNG (32px), blurry on HiDPI. The 256px file
+/// is a palette PNG that `include_image!` rejects, so decode it to RGBA.
 fn tray_icon() -> tauri::Result<Image<'static>> {
     let rgba = image::load_from_memory(TRAY_ICON_PNG)
         .map_err(|error| tauri::Error::Anyhow(error.into()))?

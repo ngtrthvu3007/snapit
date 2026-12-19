@@ -1,9 +1,6 @@
-use std::{
-    sync::{
-        Mutex, MutexGuard,
-        atomic::{AtomicBool, Ordering},
-    },
-    time::Instant,
+use std::sync::{
+    Mutex, MutexGuard,
+    atomic::{AtomicBool, Ordering},
 };
 
 use image::{
@@ -18,20 +15,21 @@ use crate::{
     overlay,
 };
 
+#[cfg(target_os = "macos")]
 const PERMISSION_MESSAGE: &str = "Snapit needs Screen Recording permission. Enable it in System Settings → \
      Privacy & Security → Screen Recording, then restart Snapit.";
 const NO_MONITORS_MESSAGE: &str = "No screen found to capture.";
 
-/// Ảnh đóng băng của một màn hình. Toạ độ là logical (point); `png` là pixel thật.
+/// One monitor's frozen image. Position and size are logical points; `png` is in native pixels.
 pub struct Shot {
-    pub x: i32,
-    pub y: i32,
+    pub left: i32,
+    pub top: i32,
     pub width: u32,
     pub height: u32,
     pub png: Vec<u8>,
 }
 
-/// Lần chụp hiện tại, mỗi màn hình một ảnh; rỗng khi không có overlay nào.
+/// Current capture, one shot per monitor; empty when no overlay is open.
 #[derive(Default)]
 pub struct Shots(Mutex<Vec<Shot>>);
 
@@ -39,18 +37,12 @@ impl Shots {
     pub fn lock(&self) -> MutexGuard<'_, Vec<Shot>> {
         self.0.lock().expect("shots mutex poisoned")
     }
-    pub fn replace(&self, shots: Vec<Shot>) {
-        *self.lock() = shots;
-    }
-    pub fn clear(&self) {
-        self.lock().clear();
-    }
     pub fn png(&self, index: usize) -> Option<Vec<u8>> {
         self.lock().get(index).map(|shot| shot.png.clone())
     }
 }
 
-/// Giữ từ lúc bấm phím tới khi overlay đóng, để bấm lần nữa không chụp chồng.
+/// Held from the key press until the overlays close, so a second press can't overlap.
 #[derive(Default)]
 pub struct CaptureGuard(AtomicBool);
 
@@ -65,7 +57,7 @@ impl CaptureGuard {
     }
 }
 
-/// Chụp mọi màn hình ở luồng phụ, rồi mở overlay trên luồng chính.
+/// Captures every monitor off the main thread, then opens the overlays on it.
 pub fn trigger(app: &AppHandle) {
     let output = app.state::<OutputLock>();
     let Some(_lock) = output.try_lock() else {
@@ -80,19 +72,12 @@ pub fn trigger(app: &AppHandle) {
 }
 
 fn capture_and_open(app: AppHandle) {
-    let started = Instant::now();
-
     let shots = match capture_all() {
         Ok(shots) => shots,
         Err(message) => return fail(&app, &message),
     };
 
-    eprintln!(
-        "captured {} monitor(s) in {:?}",
-        shots.len(),
-        started.elapsed()
-    );
-    app.state::<Shots>().replace(shots);
+    *app.state::<Shots>().lock() = shots;
 
     let main_thread_app = app.clone();
     let scheduled = app.run_on_main_thread(move || {
@@ -107,13 +92,12 @@ fn capture_and_open(app: AppHandle) {
     }
 }
 
-/// Huỷ lần chụp đang dở và báo lỗi.
 fn fail(app: &AppHandle, message: &str) {
     overlay::release_capture(app);
     show_error(app, message);
 }
 
-/// Không có màn hình nào thì không overlay nào mở, lần chụp sẽ kẹt mãi → coi là lỗi.
+/// No monitors means no overlay ever opens and the capture never releases, so it's an error.
 pub(crate) fn require_monitors(shots: Vec<Shot>) -> Result<Vec<Shot>, String> {
     if shots.is_empty() {
         Err(NO_MONITORS_MESSAGE.into())
@@ -125,8 +109,8 @@ pub(crate) fn require_monitors(shots: Vec<Shot>) -> Result<Vec<Shot>, String> {
 fn capture_all() -> Result<Vec<Shot>, String> {
     ensure_permission()?;
 
-    // ponytail: trên Wayland xcap gọi portal mỗi màn hình một lần;
-    // nếu hiện N hộp thoại thì chụp 1 lần rồi cắt
+    // ponytail: on Wayland xcap calls the portal once per monitor;
+    // if that shows N dialogs, capture once and crop
     let monitors = xcap::Monitor::all().map_err(to_message)?;
     let shots = monitors
         .iter()
@@ -140,15 +124,15 @@ fn capture_monitor(monitor: &xcap::Monitor) -> Result<Shot, String> {
     let image = monitor.capture_image().map_err(to_message)?;
 
     Ok(Shot {
-        x: monitor.x().map_err(to_message)?,
-        y: monitor.y().map_err(to_message)?,
+        left: monitor.x().map_err(to_message)?,
+        top: monitor.y().map_err(to_message)?,
         width: monitor.width().map_err(to_message)?,
         height: monitor.height().map_err(to_message)?,
         png: encode_png_fast(&image)?,
     })
 }
 
-/// Ưu tiên tốc độ hơn dung lượng: PNG chỉ đi tới webview của chính app.
+/// Speed over size: the PNG only goes to the app's own webview.
 fn encode_png_fast(image: &RgbaImage) -> Result<Vec<u8>, String> {
     let mut png = Vec::new();
     let encoder = PngEncoder::new_with_quality(
@@ -178,7 +162,7 @@ unsafe extern "C" {
 
 fn ensure_permission() -> Result<(), String> {
     #[cfg(target_os = "macos")]
-    // SAFETY: hai hàm CoreGraphics không tham số, gọi được ở mọi luồng
+    // SAFETY: both CoreGraphics functions take no arguments and are thread-safe
     unsafe {
         if !CGPreflightScreenCaptureAccess() {
             CGRequestScreenCaptureAccess();

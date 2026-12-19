@@ -3,6 +3,7 @@ import {
   applyDrag,
   clampPoint,
   type Handle,
+  type Offset,
   hitHandle,
   type Point,
   type Rect,
@@ -12,33 +13,22 @@ import {
   snapToPixel,
 } from "./geometry";
 import { renderScene } from "./renderer";
-import {
-  FREEHAND_TOOLS,
-  newShape,
-  newShapeStack,
-  type Shape,
-  textShape,
-  type Tool,
-} from "./shapes";
+import { FREEHAND_TOOLS, newShape, type Shape, textShape, type Tool } from "./shapes";
 import { TextInput } from "./text-input";
 
-const CURSOR = {
-  default: "crosshair",
-  text: "text",
-  handle: {
-    n: "ns-resize",
-    s: "ns-resize",
-    e: "ew-resize",
-    w: "ew-resize",
-    ne: "nesw-resize",
-    sw: "nesw-resize",
-    nw: "nwse-resize",
-    se: "nwse-resize",
-    move: "move",
-  } satisfies Record<Handle, string>,
-} as const;
+const HANDLE_CURSOR: Record<Handle, string> = {
+  top: "ns-resize",
+  bottom: "ns-resize",
+  left: "ew-resize",
+  right: "ew-resize",
+  "top-right": "nesw-resize",
+  "bottom-left": "nesw-resize",
+  "top-left": "nwse-resize",
+  "bottom-right": "nwse-resize",
+  move: "move",
+};
 
-/** Đang kéo vùng chọn: tạo mới, hoặc di chuyển/đổi kích thước vùng cũ. */
+/** `handle: "new"` means drawing a new selection. */
 type SelectionDrag = {
   handle: Handle | "new";
   start: Point;
@@ -46,21 +36,21 @@ type SelectionDrag = {
 };
 
 const pointOf = (event: PointerEvent): Point =>
-  snapToPixel({ x: event.clientX, y: event.clientY }, devicePixelRatio);
+  snapToPixel({ left: event.clientX, top: event.clientY }, devicePixelRatio);
 
-const delta = (from: Point, to: Point): Point => ({
-  x: to.x - from.x,
-  y: to.y - from.y,
+const offset = (from: Point, to: Point): Offset => ({
+  horizontal: to.left - from.left,
+  vertical: to.top - from.top,
 });
 
-/** Vùng chọn + hình vẽ trên ảnh đóng băng của một màn hình. */
+/** Selection and annotations over one monitor's frozen image. */
 export class Editor {
   selection: Rect | null = null;
-  readonly shapes = newShapeStack();
+  readonly shapes: Shape[] = [];
   tool: Tool | null = null;
   color = DEFAULT_COLOR;
 
-  /** Gọi sau mỗi lần vẽ lại. */
+  /** Called after every render. */
   onChange: () => void = () => {};
 
   private readonly context: CanvasRenderingContext2D;
@@ -74,7 +64,7 @@ export class Editor {
   ) {
     this.context = canvas.getContext("2d")!;
 
-    // cửa sổ có thể đổi kích thước sau khi hiện (Linux bật fullscreen muộn)
+    // the window may resize after showing (Linux goes fullscreen late)
     addEventListener("resize", () => this.fitCanvas());
 
     canvas.addEventListener("pointerdown", (event) => this.onPointerDown(event));
@@ -84,29 +74,29 @@ export class Editor {
     this.fitCanvas();
   }
 
-  /** Pixel ảnh thật / CSS pixel; đọc trực tiếp vì kích thước cửa sổ có thể đổi. */
+  /** Image px per CSS px; read live because the window can resize. */
   get scale(): Scale {
     return {
-      x: this.image.naturalWidth / innerWidth,
-      y: this.image.naturalHeight / innerHeight,
+      width: this.image.naturalWidth / innerWidth,
+      height: this.image.naturalHeight / innerHeight,
     };
   }
 
   get bounds(): Rect {
-    return { x: 0, y: 0, width: innerWidth, height: innerHeight };
+    return { left: 0, top: 0, width: innerWidth, height: innerHeight };
   }
 
-  /** true khi đang kéo chính vùng chọn (toolbar ẩn đi). */
+  /** True while the selection itself is dragged (toolbar hidden). */
   get adjusting(): boolean {
     return this.drag !== null;
   }
 
   undo() {
-    this.shapes.undo();
+    this.shapes.pop();
     this.render();
   }
 
-  /** Chốt ô chữ đang mở thành hình (chữ rỗng thì bỏ). */
+  /** Turns the open text box into a shape; empty text is dropped. */
   commitText() {
     const input = this.textInput;
     if (!input) {
@@ -129,9 +119,7 @@ export class Editor {
   }
 
   render() {
-    const shapes = this.drawing
-      ? [...this.shapes.items, this.drawing]
-      : this.shapes.items;
+    const shapes = this.drawing ? [...this.shapes, this.drawing] : this.shapes;
 
     renderScene(this.context, {
       image: this.image,
@@ -144,7 +132,6 @@ export class Editor {
     this.onChange();
   }
 
-  /** Đặt bộ đệm canvas bằng cửa sổ ở độ phân giải thiết bị. */
   private fitCanvas() {
     const pixelRatio = devicePixelRatio;
 
@@ -155,10 +142,8 @@ export class Editor {
     this.render();
   }
 
-  // ── Chuột ───────────────────────────────────────────────
-
   private onPointerDown(event: PointerEvent) {
-    // bấm chỗ khác = chốt chữ đang gõ
+    // clicking elsewhere commits the text being typed
     if (this.textInput) {
       return this.commitText();
     }
@@ -170,7 +155,8 @@ export class Editor {
       this.startAnnotation(this.tool, point);
     } else if (handle) {
       this.drag = { handle, start: point, original: this.selection };
-    } else if (this.canStartNewSelection()) {
+    } else if (this.shapes.length === 0) {
+      // once something is drawn, clicking outside must not throw it away
       this.drag = { handle: "new", start: point, original: null };
     } else {
       return;
@@ -213,11 +199,6 @@ export class Editor {
     return this.selection && hitHandle(this.selection, point);
   }
 
-  /** Đã vẽ gì đó thì click ra ngoài không được xoá mất công sức. */
-  private canStartNewSelection(): boolean {
-    return this.shapes.items.length === 0;
-  }
-
   private startAnnotation(tool: Tool, point: Point) {
     if (tool !== "text") {
       this.drawing = newShape(tool, this.color, point);
@@ -248,7 +229,7 @@ export class Editor {
     if (drag.handle === "new") {
       this.selection = rectFromPoints(drag.start, point);
     } else {
-      const movement = delta(drag.start, point);
+      const movement = offset(drag.start, point);
       this.selection = applyDrag(drag.original!, drag.handle, movement, this.bounds);
     }
 
@@ -258,14 +239,11 @@ export class Editor {
   private cursorAt(point: Point): string {
     const handle = this.handleAt(point);
 
-    if (!handle) {
-      return CURSOR.default;
-    }
-
+    // inside the selection with a tool picked: drawing, not moving
     if (handle === "move" && this.tool) {
-      return this.tool === "text" ? CURSOR.text : CURSOR.default;
+      return this.tool === "text" ? "text" : "crosshair";
     }
 
-    return CURSOR.handle[handle];
+    return handle ? HANDLE_CURSOR[handle] : "crosshair";
   }
 }

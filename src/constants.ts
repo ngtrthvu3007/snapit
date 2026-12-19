@@ -1,10 +1,8 @@
 import type { Tool } from "./shapes";
 
-// ── Vùng chọn ─────────────────────────────────────────────
-
-/** Nhỏ hơn mức này (CSS px, một trong hai cạnh) thì coi là click, không phải vùng chọn. */
+/** Smaller than this (CSS px, either side) counts as a click, not a selection. */
 export const MIN_SELECTION_SIZE = 3;
-/** Khoảng cách (CSS px) quanh cạnh vẫn tính là nắm trúng cạnh. */
+/** Grab distance around an edge, CSS px. */
 export const EDGE_GRAB_TOLERANCE = 6;
 
 export const MASK_COLOR = "rgba(0, 0, 0, 0.5)";
@@ -13,9 +11,9 @@ export const FRAME = {
   color: "#fff",
   dash: [4, 3],
   handleSize: 6,
-  /** Dịch nửa pixel để nét 1px nằm gọn trên một hàng pixel, không bị nhoè. */
+  /** Half-pixel offset keeps 1px lines crisp. */
   hairlineOffset: 0.5,
-  /** Vị trí 8 tay nắm, tính theo tỉ lệ chiều rộng/cao vùng chọn. */
+  /** 8 handles, as fractions of selection width/height. */
   handleAnchors: [
     [0, 0],
     [0.5, 0],
@@ -34,16 +32,12 @@ export const SIZE_LABEL = {
   color: "#fff",
   height: 18,
   paddingX: 5,
-  /** Vị trí baseline của chữ trong nhãn. */
   baseline: 13,
-  /** Khoảng cách giữa nhãn và mép trên vùng chọn. */
+  /** Gap above the selection. */
   gap: 4,
-  separator: " × ",
 } as const;
 
 export const TOOLBAR_GAP = 8;
-
-// ── Công cụ vẽ ────────────────────────────────────────────
 
 export const PALETTE = [
   "#ff3b30",
@@ -57,7 +51,7 @@ export const PALETTE = [
 ];
 export const DEFAULT_COLOR = PALETTE[0];
 
-/** Độ dày nét theo công cụ; với text là cỡ chữ. */
+/** Stroke width per tool; font size for text. */
 export const TOOL_WIDTH: Record<Tool, number> = {
   pen: 3,
   line: 3,
@@ -70,7 +64,7 @@ export const TOOL_WIDTH: Record<Tool, number> = {
 export const MARKER_ALPHA = 0.4;
 
 export const ARROW_HEAD = {
-  /** Góc giữa thân và mỗi cánh mũi tên. */
+  /** Angle between the shaft and each wing. */
   angle: Math.PI / 6,
   minSize: 12,
   sizePerStrokeWidth: 4,
@@ -81,8 +75,8 @@ export const TEXT = {
   lineHeight: 1.25,
 } as const;
 
-// Icon toolbar: phần trong của một SVG 24×24 nét `currentColor` (toolbar.ts bọc thẻ <svg>).
-// Không dùng ký tự Unicode vì mỗi máy lấy từ một font khác, trên Linux bị mảnh và mờ.
+// Toolbar icons: inner SVG of a 24×24 `currentColor` icon (toolbar.ts adds <svg>).
+// Not Unicode glyphs: fonts differ per machine and render thin and blurry on Linux.
 export const TOOLS: { tool: Tool; icon: string; name: string }[] = [
   { tool: "pen", icon: '<path d="M16 4l4 4L9 19H5v-4z"/>', name: "Pen" },
   { tool: "line", icon: '<path d="M5 19L19 5"/>', name: "Line" },
@@ -96,7 +90,6 @@ export const TOOLS: { tool: Tool; icon: string; name: string }[] = [
   { tool: "text", icon: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>', name: "Text" },
 ];
 
-/** Icon các nút hành động trên toolbar, cùng dạng với TOOLS. */
 export const ACTION_ICON = {
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>',
@@ -104,10 +97,7 @@ export const ACTION_ICON = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
 } as const;
 
-// ── Phím tắt trong overlay ────────────────────────────────
-
-/** So theo KeyboardEvent.code nên chạy với mọi bố cục bàn phím; dùng kèm ⌘ / Ctrl. */
+/** Matched on KeyboardEvent.code so any keyboard layout works; used with ⌘/Ctrl. */
 export const SHORTCUT_CODES = { copy: "KeyC", save: "KeyS", undo: "KeyZ" } as const;
 
-/** Thời gian hiện thông báo lỗi trong overlay. */
 export const NOTICE_DURATION_MS = 4000;

@@ -1,26 +1,26 @@
 import { ACTION_ICON, PALETTE, TOOLBAR_GAP, TOOLS } from "./constants";
-import { CLASS, createElement, ID } from "./dom";
+import { createElement } from "./dom";
 import type { Editor } from "./editor";
 import { clamp, type Rect } from "./geometry";
 import { COMMAND_KEY_LABEL } from "./keyboard";
 
 type Size = { width: number; height: number };
 
-export type ToolbarActions = {
+type ToolbarActions = {
   copy: () => void;
   save: () => void;
   close: () => void;
 };
 
-/** Dưới vùng chọn, canh phải; hết chỗ thì lên trên; vẫn không đủ thì nằm trong đáy vùng chọn. */
+/** Below the selection, right-aligned; above if no room; else inside its bottom edge. */
 export function toolbarPosition(
   selection: Rect,
   toolbar: Size,
   viewport: Size,
 ): { left: number; top: number } {
-  const below = selection.y + selection.height + TOOLBAR_GAP;
-  const above = selection.y - toolbar.height - TOOLBAR_GAP;
-  const insideBottom = selection.y + selection.height - toolbar.height - TOOLBAR_GAP;
+  const below = selection.top + selection.height + TOOLBAR_GAP;
+  const above = selection.top - toolbar.height - TOOLBAR_GAP;
+  const insideBottom = selection.top + selection.height - toolbar.height - TOOLBAR_GAP;
 
   let top = below;
   if (top + toolbar.height > viewport.height) {
@@ -30,19 +30,19 @@ export function toolbarPosition(
     top = insideBottom;
   }
 
-  const rightAligned = selection.x + selection.width - toolbar.width;
+  const rightAligned = selection.left + selection.width - toolbar.width;
   const left = clamp(rightAligned, 0, viewport.width - toolbar.width);
 
   return { left, top };
 }
 
 export function mountToolbar(editor: Editor, actions: ToolbarActions) {
-  const toolbar = createElement("div", { id: ID.toolbar });
+  const toolbar = createElement("div", { id: "toolbar" });
 
   const addButton = (icon: string, title: string, onClick: () => void) => {
     const button = createElement("button", { title });
     if (icon) {
-      // icon là hằng số trong constants.ts, không phải dữ liệu người dùng
+      // icon is a constant from constants.ts, not user input
       button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
     }
     button.addEventListener("click", onClick);
@@ -51,10 +51,8 @@ export function mountToolbar(editor: Editor, actions: ToolbarActions) {
   };
 
   const addSeparator = () => {
-    toolbar.append(createElement("span", { className: CLASS.separator }));
+    toolbar.append(createElement("span", { className: "sep" }));
   };
-
-  // ── Công cụ vẽ ──
 
   const toolButtons = TOOLS.map(({ tool, icon, name }) => {
     const button = addButton(icon, name, () => {
@@ -68,11 +66,9 @@ export function mountToolbar(editor: Editor, actions: ToolbarActions) {
 
   addSeparator();
 
-  // ── Màu ──
-
   const swatches = PALETTE.map((color) => {
     const swatch = addButton("", color, () => setColor(color));
-    swatch.classList.add(CLASS.swatch);
+    swatch.classList.add("swatch");
     swatch.style.background = color;
     return swatch;
   });
@@ -84,8 +80,6 @@ export function mountToolbar(editor: Editor, actions: ToolbarActions) {
   toolbar.append(customColor);
 
   addSeparator();
-
-  // ── Hành động ──
 
   addButton(ACTION_ICON.undo, `Undo (${COMMAND_KEY_LABEL}Z)`, () => editor.undo());
   addButton(ACTION_ICON.copy, `Copy (${COMMAND_KEY_LABEL}C)`, actions.copy);
@@ -102,11 +96,11 @@ export function mountToolbar(editor: Editor, actions: ToolbarActions) {
 
   function syncActive() {
     for (const button of toolButtons) {
-      button.classList.toggle(CLASS.active, button.dataset.tool === editor.tool);
+      button.classList.toggle("active", button.dataset.tool === editor.tool);
     }
 
     for (const swatch of swatches) {
-      swatch.classList.toggle(CLASS.active, swatch.title === editor.color);
+      swatch.classList.toggle("active", swatch.title === editor.color);
     }
   }
 
@@ -125,11 +119,7 @@ export function mountToolbar(editor: Editor, actions: ToolbarActions) {
     toolbar.style.transform = `translate(${left}px, ${top}px)`;
   }
 
-  const previousOnChange = editor.onChange;
-  editor.onChange = () => {
-    previousOnChange();
-    place();
-  };
+  editor.onChange = place;
 
   syncActive();
   place();

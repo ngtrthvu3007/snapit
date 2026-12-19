@@ -1,32 +1,19 @@
 import { invoke } from "@tauri-apps/api/core";
 
-/** Tên các command Rust (`generate_handler!` trong src-tauri/src/lib.rs). */
-const COMMAND = {
-  closeOverlays: "close_overlays",
-  copyPng: "copy_png",
-  savePng: "save_png",
-  hotkeyInfo: "hotkey_info",
-  setHotkey: "set_hotkey",
-} as const;
+// Command names match `generate_handler!` in src-tauri/src/lib.rs.
 
-const SHOT_URL_PREFIX = "shot://localhost/";
-const LABEL_SEPARATOR = "-";
+/** This overlay's frozen image; Rust sets `?monitor=` and serves it via `shot://`. */
+export const shotUrl = () =>
+  `shot://localhost/${new URLSearchParams(location.search).get("monitor")}`;
 
-/** URL ảnh đóng băng của một màn hình, do scheme `shot://` bên Rust phục vụ. */
-export const shotUrl = (monitor: string) => `${SHOT_URL_PREFIX}${monitor}`;
+export const closeOverlays = () => invoke<void>("close_overlays");
+/** Rust closes the overlays once the image is on the clipboard. PNG goes as a raw body. */
+export const copyPng = (png: Uint8Array) => invoke<void>("copy_png", png);
+/** Rust hides the overlays during the save dialog. Resolves false on cancel. */
+export const savePng = (png: Uint8Array) => invoke<boolean>("save_png", png);
 
-/** Nhãn cửa sổ overlay có dạng `overlay-<lần chụp>-<số màn hình>`. */
-export const monitorFromLabel = (label: string) =>
-  label.slice(label.lastIndexOf(LABEL_SEPARATOR) + 1);
-
-export const closeOverlays = () => invoke<void>(COMMAND.closeOverlays);
-/** Rust đóng overlay khi ảnh đã vào clipboard. PNG gửi dạng raw body. */
-export const copyPng = (png: Uint8Array) => invoke<void>(COMMAND.copyPng, png);
-/** Rust ẩn overlay, hỏi nơi lưu, đóng overlay nếu lưu xong. Trả về false khi huỷ. */
-export const savePng = (png: Uint8Array) => invoke<boolean>(COMMAND.savePng, png);
-
-/** Phím chụp hiện tại; `global` = false trên Wayland (desktop giữ quyền phím tắt toàn cục). */
-export type HotkeyInfo = { hotkey: string; global: boolean };
-export const hotkeyInfo = () => invoke<HotkeyInfo>(COMMAND.hotkeyInfo);
-/** Đăng ký và lưu phím chụp mới; reject kèm thông báo dễ hiểu nếu phím đã bị chiếm. */
-export const setHotkey = (hotkey: string) => invoke<void>(COMMAND.setHotkey, { hotkey });
+/** `global` is false on Wayland, where the desktop owns global shortcuts. */
+type HotkeyInfo = { hotkey: string; global: boolean };
+export const hotkeyInfo = () => invoke<HotkeyInfo>("hotkey_info");
+/** Rejects with a readable message if the shortcut is taken. */
+export const setHotkey = (hotkey: string) => invoke<void>("set_hotkey", { hotkey });

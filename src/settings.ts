@@ -1,9 +1,9 @@
-// Cửa sổ "Change hotkey…": ghi lại tổ hợp phím mới cho phím chụp.
+// "Change hotkey…" window: records a new capture shortcut.
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { displayAccelerator, toAccelerator } from "./accelerator";
-import { byId, CLASS, ID } from "./dom";
+import { byId } from "./dom";
 import { hotkeyInfo, setHotkey } from "./ipc";
-import { hasModifier, IS_MAC, isModifierCode, KEY } from "./keyboard";
+import { hasModifier, IS_MAC, isModifierCode } from "./keyboard";
 
 const MODIFIER_HINT = IS_MAC ? "⌘ ⌃ ⌥ ⇧" : "Ctrl, Alt, Shift or Super";
 
@@ -25,26 +25,26 @@ if (info.global) {
 }
 
 function showWaylandHelp() {
-  byId(ID.waylandSection).hidden = false;
+  byId("wayland").hidden = false;
 
-  const closeButton = byId(ID.close);
+  const closeButton = byId("close");
   closeButton.addEventListener("click", closeWindow);
   closeButton.focus();
 }
 
 function setUpRecorder(currentHotkey: string) {
-  const recorder = byId<HTMLButtonElement>(ID.recorder);
-  const status = byId(ID.status);
-  const saveButton = byId<HTMLButtonElement>(ID.save);
+  const recorder = byId<HTMLButtonElement>("recorder");
+  const status = byId("status");
+  const saveButton = byId<HTMLButtonElement>("save");
 
   let picked: string | null = null;
 
   const showStatus = (message: string, isError = false) => {
     status.textContent = message;
-    status.classList.toggle(CLASS.error, isError);
+    status.classList.toggle("error", isError);
   };
 
-  byId(ID.recordSection).hidden = false;
+  byId("record").hidden = false;
   recorder.textContent = displayAccelerator(currentHotkey);
   showStatus(MESSAGE.idle);
 
@@ -55,20 +55,20 @@ function setUpRecorder(currentHotkey: string) {
   recorder.addEventListener("keydown", (event) => {
     const plain = !hasModifier(event);
 
-    // giữ điều hướng bằng bàn phím
-    if (plain && event.key === KEY.tab) {
+    // keep keyboard navigation
+    if (plain && event.key === "Tab") {
       return;
     }
 
     event.preventDefault();
 
-    if (plain && event.key === KEY.escape) {
+    if (plain && event.key === "Escape") {
       return closeWindow();
     }
 
     const accelerator = toAccelerator(event, IS_MAC);
     if (!accelerator) {
-      // chỉ nhắc khi đã bấm phím thật (không nhắc lúc mới giữ ⌘/Shift…)
+      // hint only after a real key, not while modifiers are held
       if (!isModifierCode(event.code)) {
         showStatus(MESSAGE.needsModifier);
       }
@@ -94,7 +94,7 @@ function setUpRecorder(currentHotkey: string) {
     }
   });
 
-  byId(ID.cancel).addEventListener("click", closeWindow);
+  byId("cancel").addEventListener("click", closeWindow);
 
   recorder.focus();
 }
