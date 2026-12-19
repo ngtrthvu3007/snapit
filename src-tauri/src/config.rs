@@ -5,14 +5,13 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-const FILE_NAME: &str = "config.json";
-/// Biến môi trường do phiên desktop đặt: "wayland" hoặc "x11".
-pub const SESSION_TYPE_ENV: &str = "XDG_SESSION_TYPE";
-const WAYLAND: &str = "wayland";
-const MACOS_DEFAULT_HOTKEY: &str = "CommandOrControl+Shift+2";
-const LINUX_DEFAULT_HOTKEY: &str = "PrintScreen";
+pub const DEFAULT_HOTKEY: &str = if cfg!(target_os = "macos") {
+    "CommandOrControl+Shift+2"
+} else {
+    "PrintScreen"
+};
 
-/// `<thư mục config của app>/config.json`. Trường thiếu sẽ lấy giá trị mặc định.
+/// `<app config dir>/config.json`. Missing fields take their defaults.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 #[serde(default)]
 pub struct Config {
@@ -23,26 +22,18 @@ pub struct Config {
 impl Default for Config {
     fn default() -> Self {
         Self {
-            hotkey: default_hotkey().into(),
+            hotkey: DEFAULT_HOTKEY.into(),
             autostart_initialized: false,
         }
     }
 }
 
-pub fn default_hotkey() -> &'static str {
-    if cfg!(target_os = "macos") {
-        MACOS_DEFAULT_HOTKEY
-    } else {
-        LINUX_DEFAULT_HOTKEY
-    }
-}
-
 pub fn file_path(directory: &Path) -> PathBuf {
-    directory.join(FILE_NAME)
+    directory.join("config.json")
 }
 
-/// Chưa có file → mặc định (lần chạy đầu). Đọc lỗi hoặc sai cú pháp → lỗi kèm đường dẫn,
-/// để lỗi gõ khi sửa tay không bị nhầm thành lần chạy đầu.
+/// No file → defaults (first run). Unreadable or invalid → error with the path,
+/// so a typo in a hand edit isn't mistaken for a first run.
 pub fn load(directory: &Path) -> Result<Config, String> {
     let path = file_path(directory);
     let with_path =
@@ -59,8 +50,8 @@ pub fn save(directory: &Path, config: &Config) -> io::Result<()> {
     std::fs::write(file_path(directory), serde_json::to_string_pretty(config)?)
 }
 
-/// Config cần lưu sau khi người dùng chọn phím mới. File hỏng sẽ bị thay,
-/// nhưng bản thay không được giống lần chạy đầu (sẽ bật lại autostart).
+/// Config to save after a new hotkey is picked. A broken file is replaced,
+/// but not with first-run state (that would re-enable autostart).
 pub fn with_hotkey(loaded: Result<Config, String>, hotkey: &str) -> Config {
     let base = loaded.unwrap_or(Config {
         autostart_initialized: true,
@@ -70,8 +61,4 @@ pub fn with_hotkey(loaded: Result<Config, String>, hotkey: &str) -> Config {
         hotkey: hotkey.into(),
         ..base
     }
-}
-
-pub fn is_wayland(session_type: Option<&str>) -> bool {
-    session_type == Some(WAYLAND)
 }

@@ -1,22 +1,21 @@
-// Chạy editor của overlay trong trình duyệt thường trên một ảnh chụp giả 2×, không cần Tauri.
-// Mở http://localhost:1420/dev/preview.html khi `npm run dev` đang chạy.
-// Thêm ?image=<đường dẫn ảnh> để dùng một ảnh thật làm "màn hình" (phủ kín, cắt giữa).
+// Overlay editor in a plain browser on a fake 2× screen, no Tauri.
+// Open http://localhost:1420/dev/preview.html while `npm run dev` runs.
+// Add ?image=<path> to use a real image as the screen (cover-cropped).
 import { SHORTCUT_CODES } from "../src/constants";
 import { Editor } from "../src/editor";
 import { hasCommandKey } from "../src/keyboard";
 import { mountToolbar } from "../src/toolbar";
 
 const FAKE_SCREEN = {
-  /** Giả lập màn hình Retina. */
   pixelRatio: 2,
   gradient: ["#4a90d9", "#d94a8c"],
   label: "Fake desktop",
   labelColor: "#fff",
   labelFontSize: 48,
-  labelPosition: { x: 80, y: 120 },
+  labelPosition: { left: 80, top: 120 },
 } as const;
 
-/** Canvas cỡ cửa sổ ở độ phân giải giả lập Retina. */
+/** Window-sized canvas at the fake Retina resolution. */
 function screenCanvas() {
   const ratio = FAKE_SCREEN.pixelRatio;
   const canvas = document.createElement("canvas");
@@ -25,7 +24,7 @@ function screenCanvas() {
   return { canvas, context: canvas.getContext("2d")!, ratio };
 }
 
-/** Ảnh thật phủ kín màn hình giả, cắt phần thừa ở giữa (giống object-fit: cover). */
+/** Real image covering the fake screen, centre-cropped like object-fit: cover. */
 async function screenFromImage(source: string): Promise<string> {
   const picture = new Image();
   picture.src = source;
@@ -59,8 +58,8 @@ function fakeScreenshot(): string {
   context.font = `${FAKE_SCREEN.labelFontSize * ratio}px sans-serif`;
   context.fillText(
     FAKE_SCREEN.label,
-    FAKE_SCREEN.labelPosition.x * ratio,
-    FAKE_SCREEN.labelPosition.y * ratio,
+    FAKE_SCREEN.labelPosition.left * ratio,
+    FAKE_SCREEN.labelPosition.top * ratio,
   );
   return canvas.toDataURL();
 }

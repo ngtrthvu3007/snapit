@@ -1,5 +1,5 @@
-# Đưa trang giới thiệu (web/) và tài liệu (docs/, VitePress) lên GitHub Pages.
-# Trang giới thiệu ở gốc, tài liệu ở /docs/. Lần đầu: Settings → Pages → Source: GitHub Actions.
+# Publishes the landing page (web/) and docs (docs/, VitePress) to GitHub Pages.
+# Landing page at the root, docs under /docs/. First time: Settings → Pages → Source: GitHub Actions.
 name: Pages
 
 on:

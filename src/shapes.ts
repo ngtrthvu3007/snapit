@@ -2,7 +2,7 @@ import { ARROW_HEAD, MARKER_ALPHA, TEXT, TOOL_WIDTH } from "./constants";
 import type { Point } from "./geometry";
 
 export type Tool = "pen" | "line" | "arrow" | "rect" | "marker" | "text";
-/** Toạ độ theo CSS px của cửa sổ overlay. Với text, `width` là cỡ chữ. */
+/** Coordinates in overlay CSS px. For text, `width` is the font size. */
 export type Shape = {
   tool: Tool;
   color: string;
@@ -11,7 +11,7 @@ export type Shape = {
   text?: string;
 };
 
-/** Công cụ ghi mọi điểm con trỏ đi qua; các công cụ khác chỉ giữ điểm đầu và cuối. */
+/** Record every pointer point; other tools keep only start and end. */
 export const FREEHAND_TOOLS: ReadonlySet<Tool> = new Set(["pen", "marker"]);
 
 export const newShape = (tool: Tool, color: string, start: Point): Shape => ({
@@ -21,35 +21,20 @@ export const newShape = (tool: Tool, color: string, start: Point): Shape => ({
   points: [start],
 });
 
-/** Chữ rỗng (hoặc chỉ khoảng trắng) không tạo hình. */
+/** Empty or whitespace-only text makes no shape. */
 export const textShape = (text: string, position: Point, color: string): Shape | null =>
   text.trim() ? { ...newShape("text", color, position), text } : null;
 
-/** Hai đầu cánh của mũi tên tại `tip`. */
+/** The two wing tips of an arrow pointing at `tip`. */
 export function arrowHead(tail: Point, tip: Point, size: number): [Point, Point] {
-  const shaftAngle = Math.atan2(tip.y - tail.y, tip.x - tail.x);
+  const shaftAngle = Math.atan2(tip.top - tail.top, tip.left - tail.left);
   const wing = (offset: number) => ({
-    x: tip.x - size * Math.cos(shaftAngle + offset),
-    y: tip.y - size * Math.sin(shaftAngle + offset),
+    left: tip.left - size * Math.cos(shaftAngle + offset),
+    top: tip.top - size * Math.sin(shaftAngle + offset),
   });
 
   return [wing(ARROW_HEAD.angle), wing(-ARROW_HEAD.angle)];
 }
-
-/** Danh sách hình đã vẽ, có undo. */
-export function newShapeStack() {
-  return {
-    items: [] as Shape[],
-    push(shape: Shape) {
-      this.items.push(shape);
-    },
-    undo() {
-      this.items.pop();
-    },
-  };
-}
-
-// ── Vẽ ────────────────────────────────────────────────────
 
 type DrawFunction = (
   context: CanvasRenderingContext2D,
@@ -62,9 +47,9 @@ function tracePath(context: CanvasRenderingContext2D, points: Point[]) {
   const [first, ...rest] = points;
 
   context.beginPath();
-  context.moveTo(first.x, first.y);
+  context.moveTo(first.left, first.top);
   for (const point of rest) {
-    context.lineTo(point.x, point.y);
+    context.lineTo(point.left, point.top);
   }
 }
 
@@ -97,10 +82,10 @@ const DRAW: Record<Tool, DrawFunction> = {
   },
   rect: (context, _shape, start, end) =>
     context.strokeRect(
-      Math.min(start.x, end.x),
-      Math.min(start.y, end.y),
-      Math.abs(end.x - start.x),
-      Math.abs(end.y - start.y),
+      Math.min(start.left, end.left),
+      Math.min(start.top, end.top),
+      Math.abs(end.left - start.left),
+      Math.abs(end.top - start.top),
     ),
   text: (context, shape, start) => {
     context.font = `${shape.width}px ${TEXT.fontFamily}`;
@@ -109,12 +94,12 @@ const DRAW: Record<Tool, DrawFunction> = {
     const lines = (shape.text ?? "").split("\n");
 
     lines.forEach((line, index) => {
-      context.fillText(line, start.x, start.y + index * lineHeight);
+      context.fillText(line, start.left, start.top + index * lineHeight);
     });
   },
 };
 
-/** Vẽ trong hệ toạ độ hiện tại của context; khi xuất ảnh, caller scale context. */
+/** Draws in the context's current transform; export scales the context first. */
 export function drawShape(context: CanvasRenderingContext2D, shape: Shape) {
   const start = shape.points[0];
   const end = shape.points[shape.points.length - 1];

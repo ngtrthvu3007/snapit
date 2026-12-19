@@ -1,8 +1,8 @@
 [package]
 name = "snapit"
-version = "0.1.0"
-description = "Lightshot-style screenshot tool"
+description = "Screenshot tool: freeze the screen, select, annotate, copy or save"
 edition = "2024"
+license = "MIT"
 
 [lib]
 name = "snapit_lib"

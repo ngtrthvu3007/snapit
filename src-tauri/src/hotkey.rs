@@ -17,12 +17,11 @@ const TAKEN_MESSAGE: &str =
 const NOT_SAVED_MESSAGE: &str = "The new hotkey works now but couldn't be saved";
 const CHANGE_HINT: &str = "Pick another one from the tray menu → Change hotkey…";
 
-/// Phím chụp đang dùng, và phiên này có đăng ký phím toàn cục được không.
 struct HotkeyState {
     current: Mutex<String>,
     config_directory: PathBuf,
-    /// false trên Wayland: app không được giữ phím toàn cục, người dùng tự gán
-    /// `snapit --capture` trong cài đặt desktop (xem README)
+    /// false on Wayland: apps can't own global shortcuts, so the user binds
+    /// `snapit --capture` in the desktop settings
     global: bool,
 }
 
@@ -43,10 +42,10 @@ pub fn parse(accelerator: &str) -> Result<Shortcut, String> {
         .map_err(|error| format!("\"{accelerator}\" is not a valid shortcut: {error}"))
 }
 
-/// Đăng ký phím chụp theo config. Phím không đăng ký được thì báo lỗi, không dừng app.
+/// Registers the configured hotkey. A failure is reported but doesn't stop the app.
 pub fn init(app: &AppHandle, hotkey: &str, config_directory: &Path) -> tauri::Result<()> {
-    let session_type = std::env::var(config::SESSION_TYPE_ENV).ok();
-    let global = !config::is_wayland(session_type.as_deref());
+    // Wayland doesn't let apps own global shortcuts
+    let global = std::env::var("XDG_SESSION_TYPE").as_deref() != Ok("wayland");
 
     app.manage(HotkeyState {
         current: Mutex::new(hotkey.into()),
@@ -80,14 +79,14 @@ fn register(app: &AppHandle, accelerator: &str) -> Result<(), String> {
         .map_err(|error| format!("Could not register hotkey \"{accelerator}\": {error}"))
 }
 
-/// Trong lúc cửa sổ cài đặt ghi phím mới, phím cũ không được kích hoạt chụp.
+/// While the settings window records a new key, the old one must not trigger a capture.
 pub fn pause(app: &AppHandle) {
     if state(app).global {
         let _ = app.global_shortcut().unregister_all();
     }
 }
 
-/// Đăng ký lại phím hiện tại sau khi đóng cửa sổ cài đặt (dù có lưu hay không).
+/// Re-registers the current hotkey when the settings window closes, saved or not.
 pub fn resume(app: &AppHandle) {
     if !state(app).global {
         return;
@@ -106,7 +105,7 @@ pub fn resume(app: &AppHandle) {
 #[derive(Serialize)]
 pub struct HotkeyInfo {
     hotkey: String,
-    /// false trên Wayland: trang hướng dẫn gán phím trong cài đặt desktop
+    /// false on Wayland: the page explains how to bind the key in desktop settings
     global: bool,
 }
 
@@ -118,7 +117,7 @@ pub fn hotkey_info(app: AppHandle) -> HotkeyInfo {
     }
 }
 
-/// Đăng ký phím mới ngay (phím cũ đang tạm tắt khi cửa sổ cài đặt mở) rồi lưu vào config.
+/// Registers the new key right away (the old one is paused while settings is open), then saves it.
 #[tauri::command]
 pub fn set_hotkey(app: AppHandle, hotkey: String) -> Result<(), String> {
     let hotkey_state = state(&app);

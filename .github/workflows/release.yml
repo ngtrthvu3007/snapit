@@ -1,5 +1,5 @@
-# Push tag dạng v1.2.3 → build Mac (universal) + Linux → upload vào draft release.
-# Ra bản mới: `npm version 1.2.3 && git push --follow-tags`
+# Pushing a tag like v1.2.3 builds macOS (universal) + Linux into a draft release.
+# New version: `npm version 1.2.3 && git push --follow-tags`
 name: Release
 
 on:
@@ -7,7 +7,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write # để tạo release và upload file
+  contents: write # create the release and upload assets
 
 jobs:
   build:
@@ -60,6 +60,19 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: Snapit ${{ github.ref_name }}
-          releaseBody: Tải file theo máy bên dưới. Hướng dẫn cài xem README.
+          releaseBody: |
+            ## Pick your file
+
+            | Machine | File |
+            |---|---|
+            | macOS 13+ (Apple chip or Intel) | `Snapit_…_universal.dmg` |
+            | Ubuntu, Debian | `Snapit_…_amd64.deb` |
+            | Any other Linux | `Snapit_…_amd64.AppImage` |
+
+            Installation guide: [Install](https://github.com/${{ github.repository }}/blob/main/docs/install.md)
+
+            **macOS:** the app isn't signed by Apple. On first launch use **System Settings → Privacy & Security → Open Anyway**.
+
+            **Known issue:** on some Wayland sessions the Save dialog and the next capture don't get keyboard focus by themselves; click once.
           releaseDraft: true
           args: ${{ matrix.args }}

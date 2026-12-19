@@ -1,11 +1,10 @@
 import { TEXT, TOOL_WIDTH } from "./constants";
-import { CLASS, createElement } from "./dom";
+import { createElement } from "./dom";
 import type { Point } from "./geometry";
-import { KEY } from "./keyboard";
 
-/** Ô nhập chữ nổi trên canvas trong lúc gõ chú thích. */
+/** Floating textarea for typing an annotation. */
 export class TextInput {
-  private readonly element = createElement("textarea", { className: CLASS.textInput });
+  private readonly element = createElement("textarea", { className: "text-input" });
 
   constructor(
     readonly position: Point,
@@ -15,12 +14,12 @@ export class TextInput {
   ) {
     const element = this.element;
 
-    element.wrap = "off"; // chỉ Shift+Enter mới xuống dòng, giống chữ sau khi chốt
+    element.wrap = "off"; // only Shift+Enter breaks lines, matching the committed text
     element.rows = 1;
 
     Object.assign(element.style, {
-      left: `${position.x}px`,
-      top: `${position.y}px`,
+      left: `${position.left}px`,
+      top: `${position.top}px`,
       color,
       fontSize: `${TOOL_WIDTH.text}px`,
       fontFamily: TEXT.fontFamily,
@@ -28,12 +27,12 @@ export class TextInput {
     });
 
     element.addEventListener("keydown", (event) => {
-      // Esc / phím tắt khi đang gõ chỉ tác động lên ô chữ
+      // Esc and shortcuts while typing affect only the text box
       event.stopPropagation();
 
-      if (event.key === KEY.escape) {
+      if (event.key === "Escape") {
         onCancel();
-      } else if (event.key === KEY.enter && !event.shiftKey) {
+      } else if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
         onCommit();
       }
@@ -43,7 +42,7 @@ export class TextInput {
 
     document.body.append(element);
 
-    // focus sau khi sự kiện chuột kết thúc, nếu không canvas giành lại focus
+    // focus after the pointer event ends, or the canvas takes focus back
     requestAnimationFrame(() => element.focus());
   }
 
@@ -55,7 +54,7 @@ export class TextInput {
     this.element.remove();
   }
 
-  /** Co giãn theo nội dung (không xuống dòng tự động, không thanh cuộn). */
+  /** Grows with content: no soft wrap, no scrollbars. */
   private fitContent() {
     const style = this.element.style;
 

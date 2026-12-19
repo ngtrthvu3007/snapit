@@ -1,4 +1,4 @@
-//! Unit test của crate, gom một chỗ: mỗi file test một module.
+//! Crate unit tests, one module per file.
 
 mod capture;
 mod cli;

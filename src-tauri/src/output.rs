@@ -19,12 +19,11 @@ use crate::{
     overlay::{destroy_overlays, hide_overlays, show_overlays},
 };
 
-const PNG_FILTER_NAME: &str = "PNG";
 const PNG_EXTENSION: &str = "png";
 const FILENAME_FORMAT: &str = "Snapit_%Y-%m-%d_%H-%M-%S.png";
 const BAD_BODY_MESSAGE: &str = "expected PNG bytes";
 
-/// Copy và Save đều tác động lên mọi overlay, nên phải dùng chung một khoá.
+/// Copy and Save both act on every overlay, so they share one lock.
 #[derive(Default)]
 pub struct OutputLock(Mutex<()>);
 
@@ -38,7 +37,7 @@ pub fn default_filename(time: NaiveDateTime) -> String {
     time.format(FILENAME_FORMAT).to_string()
 }
 
-/// PNG trang gửi lên: thường là raw body, là mảng byte JSON nếu Tauri phải dùng postMessage.
+/// The page sends a raw body, or a JSON byte array when Tauri falls back to postMessage.
 pub(crate) fn png_body(body: &InvokeBody) -> Result<Vec<u8>, String> {
     match body {
         InvokeBody::Raw(bytes) => Ok(bytes.clone()),
@@ -48,7 +47,7 @@ pub(crate) fn png_body(body: &InvokeBody) -> Result<Vec<u8>, String> {
     }
 }
 
-/// Hộp thoại lưu của GTK không tự thêm đuôi; "foo" vẫn phải thành "foo.png".
+/// GTK's save dialog doesn't add the extension; "foo" must still become "foo.png".
 pub(crate) fn with_png_extension(path: PathBuf) -> PathBuf {
     if path
         .extension()
@@ -63,8 +62,8 @@ pub(crate) fn with_png_extension(path: PathBuf) -> PathBuf {
     name.into()
 }
 
-/// Copy PNG vào clipboard rồi đóng overlay. Lỗi thì overlay vẫn mở và trang tự báo lỗi
-/// (hộp thoại hệ thống sẽ bị overlay che). async → chạy ngoài luồng chính.
+/// Copies the PNG to the clipboard, then closes the overlays. On error they stay open and
+/// the page shows it (an overlay would cover a system dialog). async → off the main thread.
 #[tauri::command]
 pub async fn copy_png(app: AppHandle, request: Request<'_>) -> Result<(), String> {
     let output = app.state::<OutputLock>();
@@ -86,9 +85,9 @@ pub async fn copy_png(app: AppHandle, request: Request<'_>) -> Result<(), String
     Ok(())
 }
 
-/// Ẩn overlay (để không che hộp thoại), hỏi nơi lưu, ghi file.
-/// Lưu xong thì đóng overlay; huỷ hoặc lỗi thì hiện lại overlay, giữ nguyên hình vẽ.
-/// Trả về false khi người dùng huỷ.
+/// Hides the overlays so they don't cover the dialog, asks where to save, writes the file.
+/// Saved → overlays close; cancelled or failed → they reappear with drawings intact.
+/// Returns false on cancel.
 #[tauri::command]
 pub async fn save_png(app: AppHandle, request: Request<'_>) -> Result<bool, String> {
     let output = app.state::<OutputLock>();
@@ -114,7 +113,7 @@ fn ask_and_write(app: &AppHandle, png: &[u8]) -> Result<bool, String> {
         .dialog()
         .file()
         .set_file_name(file_name)
-        .add_filter(PNG_FILTER_NAME, &[PNG_EXTENSION]);
+        .add_filter("PNG", &[PNG_EXTENSION]);
 
     if let Ok(pictures) = app.path().picture_dir() {
         dialog = dialog.set_directory(pictures);
@@ -131,11 +130,11 @@ fn ask_and_write(app: &AppHandle, png: &[u8]) -> Result<bool, String> {
 pub(crate) fn write_png(picked: PathBuf, png: &[u8]) -> Result<(), String> {
     let path = with_png_extension(picked.clone());
     if path == picked {
-        // Hộp thoại đã xác nhận đích chính xác.
+        // the dialog already confirmed this exact path
         return std::fs::write(&path, png).map_err(|error| save_error(&path, error));
     }
 
-    // Hộp thoại chỉ kiểm tra tên gốc, nên đích có thêm .png phải là file mới.
+    // the dialog only checked the name without .png, so this path must be new
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)

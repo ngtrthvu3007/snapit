@@ -3,20 +3,17 @@ use std::fmt::Display;
 use tauri::AppHandle;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
-const TITLE: &str = "Snapit";
-
-/// Đổi lỗi bất kỳ thành chuỗi để trả về cho người dùng / trang web.
 pub fn to_message(error: impl Display) -> String {
     error.to_string()
 }
 
-/// Hộp thoại lỗi của hệ thống (đồng thời in ra stderr — chỗ duy nhất thấy được khi không có cửa sổ).
-/// Đừng gọi khi overlay đang hiện: overlay nằm trên mọi hộp thoại.
+/// System error dialog, also printed to stderr (the only output with no window open).
+/// Don't call while an overlay is showing: it covers every dialog.
 pub fn show_error(app: &AppHandle, message: &str) {
     eprintln!("error: {message}");
     app.dialog()
         .message(message)
-        .title(TITLE)
+        .title("Snapit")
         .kind(MessageDialogKind::Error)
         .show(|_| {});
 }

@@ -1,4 +1,4 @@
-// Đổi phím bấm thành chuỗi phím tắt mà plugin global-shortcut của Tauri hiểu ("Command+Shift+Digit2").
+// Key press → Tauri global-shortcut accelerator, e.g. "Command+Shift+Digit2".
 import { hasModifier, isModifierCode } from "./keyboard";
 
 type KeyPress = Pick<
@@ -6,21 +6,18 @@ type KeyPress = Pick<
   "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey"
 >;
 
-/** Phím được dùng một mình; phím khác phải kèm phím bổ trợ. */
+/** Keys allowed without a modifier. */
 const STANDALONE_KEY = /^(F\d{1,2}|PrintScreen|Pause|ScrollLock|Insert)$/;
 
-/** Tiền tố KeyboardEvent.code bỏ đi khi hiển thị: "KeyS" → "S", "Digit2" → "2". */
+/** Stripped for display: "KeyS" → "S", "Digit2" → "2". */
 const DISPLAY_PREFIX = /\b(Key|Digit)(?=\w)/g;
-
-const SEPARATOR = "+";
-const DISPLAY_SEPARATOR = " + ";
 
 const MODIFIER_NAMES = {
   mac: { meta: "Command", ctrl: "Control", alt: "Option", shift: "Shift" },
   other: { meta: "Super", ctrl: "Control", alt: "Alt", shift: "Shift" },
 } as const;
 
-/** null khi mới giữ phím bổ trợ, hoặc phím đơn sẽ chiếm mất việc gõ chữ bình thường. */
+/** null while only modifiers are held, or for plain keys that would hijack typing. */
 export function toAccelerator(press: KeyPress, isMac: boolean): string | null {
   if (isModifierCode(press.code)) {
     return null;
@@ -39,8 +36,8 @@ export function toAccelerator(press: KeyPress, isMac: boolean): string | null {
   ];
   const modifiers = held.filter(([isHeld]) => isHeld).map(([, name]) => name);
 
-  return [...modifiers, press.code].join(SEPARATOR);
+  return [...modifiers, press.code].join("+");
 }
 
 export const displayAccelerator = (accelerator: string) =>
-  accelerator.replace(DISPLAY_PREFIX, "").split(SEPARATOR).join(DISPLAY_SEPARATOR);
+  accelerator.replace(DISPLAY_PREFIX, "").split("+").join(" + ");

@@ -1,12 +1,15 @@
 import { NOTICE_DURATION_MS } from "./constants";
-import { ensureElement, ID } from "./dom";
+import { createElement } from "./dom";
+
+const notice = createElement("div", { id: "notice" });
+notice.setAttribute("role", "alert");
+notice.hidden = true;
+document.body.append(notice);
 
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** Báo lỗi ngay trong overlay (hộp thoại hệ thống sẽ bị overlay che mất). */
+/** Errors show inside the overlay because it covers system dialogs. */
 export function showNotice(message: string) {
-  const notice = ensureElement("div", ID.notice);
-  notice.setAttribute("role", "alert");
   notice.textContent = message;
   notice.hidden = false;
   clearTimeout(hideTimer);
