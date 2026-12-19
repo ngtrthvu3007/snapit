@@ -91,7 +91,7 @@ Pure logic (rect math, toolbar placement, export size, shortcut strings) doesn't
 You need Rust (stable) and Node 22 or newer.
 
 ```sh
-npm install --min-release-age=7
+npm install
 npm run tauri dev
 ```
 

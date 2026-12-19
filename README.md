@@ -1,48 +1,59 @@
 # Snapit
 
-A screenshot tool for macOS and Linux. Press a key and the screen freezes. Drag to select an area, mark it up, then copy it or save it as a PNG.
+A free, open-source screenshot tool for macOS and Linux. Press one key, the screen freezes, drag a box, draw on it, then copy or save it.
 
 ![Snapit selection with a red box, an arrow, a note and a highlight](docs/public/images/draw.png)
 
-## Features
+**Website and docs:** [ngtrthvu3007.github.io/snapit](https://ngtrthvu3007.github.io/snapit/)
 
-- **Freeze, then select.** The whole screen freezes the moment you press the key, so menus and tooltips stay put while you pick an area. Resize and move the selection by its edges.
-- **Annotate.** Pen, line, arrow, rectangle, highlighter and text, in 8 colors or any custom one, with undo.
-- **Copy or save.** <kbd>⌘/Ctrl C</kbd> puts the image on the clipboard; <kbd>⌘/Ctrl S</kbd> saves a PNG to Pictures without ever overwriting a file silently.
-- **Real pixels.** Images come out at the screen's native resolution, Retina and fractional scaling included.
-- **Stays out of the way.** Lives in the menu bar or tray, starts at login, works across several monitors, and the capture key can be changed at any time.
+## Install
 
-## Download
+Download the file for your system from [Releases](https://github.com/ngtrthvu3007/snapit/releases):
 
-Grab the file for your machine from [Releases](../../releases/latest):
+| System                                | File                      |
+| ------------------------------------- | ------------------------- |
+| macOS 13 or newer (Apple chip, Intel) | `Snapit_…_universal.dmg`  |
+| Ubuntu, Debian                        | `Snapit_…_amd64.deb`      |
+| Other Linux                           | `Snapit_…_amd64.AppImage` |
 
-| Machine                         | File                      |
-| ------------------------------- | ------------------------- |
-| macOS 13+ (Apple chip or Intel) | `Snapit_…_universal.dmg`  |
-| Ubuntu, Debian                  | `Snapit_…_amd64.deb`      |
-| Any other Linux                 | `Snapit_…_amd64.AppImage` |
+First run:
 
-The [install guide](docs/install.md) covers the macOS permission prompt and setting the capture key on Wayland.
+- **macOS:** the app is not signed yet. Open it once from **System Settings → Privacy & Security → Open Anyway**, then allow **Screen Recording** when asked.
+- **Linux (X11):** works right away.
+- **Linux (Wayland):** apps can't own global keys there. Bind a key to `snapit --capture` in your desktop's keyboard settings.
 
-## Docs
+Step by step: [Install guide](docs/install.md).
 
-- [Install](docs/install.md) · [How to use](docs/usage.md) · [Troubleshooting](docs/troubleshooting.md)
-- [Technical notes](docs/technical.md): architecture, development setup, tests and releasing
+## Use
 
-A rendered version of the docs, with the landing page, is published on this repository's GitHub Pages.
+| Do this               | Key                                                        |
+| --------------------- | ---------------------------------------------------------- |
+| Start a capture       | <kbd>⌘ ⇧ 2</kbd> on macOS, <kbd>PrintScreen</kbd> on Linux |
+| Copy the selection    | <kbd>⌘ C</kbd> / <kbd>Ctrl C</kbd>                         |
+| Save it as a PNG      | <kbd>⌘ S</kbd> / <kbd>Ctrl S</kbd>                         |
+| Undo the last drawing | <kbd>⌘ Z</kbd> / <kbd>Ctrl Z</kbd>                         |
+| Cancel                | <kbd>Esc</kbd>                                             |
 
-## Development
+- Drag to select; pull an edge or corner to resize, drag inside to move.
+- The toolbar under the selection has pen, line, arrow, rectangle, highlighter and text, 8 colors and a custom one.
+- The tray icon has **Capture**, **Change hotkey…**, **Start at login** and **Quit**.
 
-You need Rust (stable) and Node 22+. On Ubuntu, install the system libraries listed in the [technical notes](docs/technical.md#running-in-development) first.
+More: [How to use](docs/usage.md) · [Troubleshooting](docs/troubleshooting.md).
+
+## Build from source
+
+Needs Rust (stable) and Node 22+. On Ubuntu, install the system libraries in the [technical notes](docs/technical.md#running-in-development) first.
 
 ```sh
-npm install --min-release-age=7
-npm run tauri dev      # run the app
-npm test               # TypeScript tests
+npm install
+npm run tauri dev                                 # run the app
+npm test                                          # TypeScript tests
 cargo test --manifest-path src-tauri/Cargo.toml   # Rust tests
-npm run docs:dev       # docs with live reload
+npm run tauri build                               # installers in src-tauri/target/release/bundle
 ```
+
+Architecture, tests and the release process: [Technical notes](docs/technical.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © ngtrthvu
