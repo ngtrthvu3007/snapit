@@ -1,14 +1,13 @@
-# Tài liệu Snapit
+# Snapit docs
 
-Snapit là tool chụp màn hình kiểu Lightshot cho macOS và Linux: bấm phím, màn hình đứng hình, kéo chọn vùng, vẽ vài nét rồi copy hoặc lưu.
+Snapit is a screenshot tool for macOS and Linux. Press a key and the screen freezes. Drag to select an area, add a few annotations, then copy it or save it as a PNG.
 
-**Dùng app**
+## Using the app
 
-- [Cài đặt](./cai-dat.md): tải file nào, cài ra sao, cấp quyền gì.
-- [Cách dùng](./su-dung.md): chọn vùng, vẽ, phím tắt, đổi phím chụp.
-- [Gặp lỗi](./loi-thuong-gap.md): mấy lỗi hay gặp và cách xử lý.
+- [Install](./install.md): which file to download, how to install it, which permission to allow.
+- [How to use](./usage.md): selecting, drawing tools, shortcuts, changing the capture key.
+- [Troubleshooting](./troubleshooting.md): common problems and how to fix them.
 
-**Sửa code**
+## Working on the code
 
-- [Kỹ thuật](./technical.md): code chạy thế nào, chỗ nào cần cẩn thận, cách ra bản mới.
-- [Checklist test tay](./testing.md): những gì phải thử trên máy thật.
+- [Technical notes](./technical.md): architecture, the parts to be careful with, running, testing and releasing.

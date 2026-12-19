@@ -1,4 +1,4 @@
-// Theme mặc định của VitePress, chỉ đổi màu cho khớp trang giới thiệu.
+// Default VitePress theme, recoloured to match the landing page.
 import DefaultTheme from "vitepress/theme";
 import "./colors.css";
 

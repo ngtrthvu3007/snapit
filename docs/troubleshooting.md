@@ -1,0 +1,44 @@
+# Troubleshooting
+
+## Pressing the capture key does nothing
+
+Check that the Snapit icon is in the menu bar or top bar; if it isn't, open the app again. On Wayland, check the key under **Custom Shortcuts** (see [Install](./install.md#setting-the-capture-key-on-wayland)).
+
+## It says Screen Recording permission is missing
+
+Go to **System Settings → Privacy & Security → Screen Recording**, turn Snapit on, then quit it (menu bar → **Quit**) and open it again.
+
+## Captures stopped working after an update
+
+macOS often forgets the permission when the app is replaced. Under **Screen Recording**, remove Snapit with the **−** button, add it again and reopen the app.
+
+## macOS says "Snapit is damaged"
+
+This shouldn't happen with a download from the Releases page. If it does, run this in Terminal and open the app again:
+
+```sh
+xattr -cr /Applications/Snapit.app
+```
+
+## Saving says the file "already exists"
+
+You typed a name without an extension (for example `foo`) and `foo.png` already exists. Snapit never overwrites a file without asking. Pick another name, or select `foo.png` itself in the dialog and confirm the replacement.
+
+## On Wayland, keys do nothing after saving or capturing again
+
+Some Wayland sessions don't hand keyboard focus to the Save dialog or to the next capture. Click the dialog or the frozen screen once, then keep typing.
+
+## It says the capture key is taken when the app starts
+
+Another app owns that key. Pick a different one from the menu bar → **Change hotkey…**
+
+## It says "Ignoring broken settings"
+
+The settings file has a syntax error. Snapit runs with the defaults and leaves the file alone. Fix the file, or delete it and Snapit creates a new one:
+
+- macOS: `~/Library/Application Support/com.snapit.app/config.json`
+- Linux: `~/.config/com.snapit.app/config.json`
+
+## Is there a Windows version, or upload-and-share links?
+
+Not yet. Snapit stays small: capture, annotate, copy, save. If you need more, open an issue on GitHub.
