@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in Snapit doesn't work as it should.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Snapit version
+      description: From the release you installed, e.g. 1.0.1-beta.1.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - macOS (Apple chip)
+        - macOS (Intel)
+        - Linux, X11
+        - Linux, Wayland
+    validations:
+      required: true
+  - type: input
+    id: details
+    attributes:
+      label: OS version and desktop
+      description: e.g. macOS 15.2, Ubuntu 24.04 GNOME, Fedora 41 KDE. Say if you use more than one monitor.
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Installed from
+      options: [.dmg, .deb, .AppImage, built from source]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Press PrintScreen
+        2. Drag a selection
+        3. Press Ctrl+C
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or terminal output
+      description: Run `snapit` from a terminal to see errors. Leave out anything private.
+      render: text
