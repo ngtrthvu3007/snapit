@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting guide
+    url: https://ngtrthvu3007.github.io/snapit/docs/troubleshooting.html
+    about: Fixes for permissions, hotkeys, Wayland and more. Check here first.
+  - name: Report a security issue
+    url: https://github.com/ngtrthvu3007/snapit/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.
