@@ -27,6 +27,10 @@ Mẹo cho ai đang chạy bản dev: muốn dừng `npm run tauri dev` thì bấ
 
 Lần đầu tiên, GNOME sẽ hỏi bạn có cho Snapit chụp màn hình không, và Snapit phải đợi bạn trả lời mới chụp được. Hộp thoại này hay bị khuất sau cửa sổ khác hoặc nằm ở màn hình làm việc khác, bạn tìm thử rồi bấm cho phép. Nếu 30 giây mà chưa ai trả lời thì Snapit sẽ thôi đợi và báo cho bạn biết, lúc đó bạn bấm phím chụp lại là được. Vẫn không ăn thua thì tắt Snapit (từ biểu tượng trên cùng) rồi mở lại.
 
+## Dùng Wayland, màn hình chớp một cái rồi Snapit mới hiện {#on-wayland-the-screen-flashes-before-snapit-opens}
+
+Cái này bình thường, không phải lỗi đâu. Trên Wayland, app không được tự chụp màn hình, nên Snapit phải nhờ hệ thống chụp giùm, và mỗi lần chụp như vậy GNOME lại chớp màn hình một cái. Snapit không tắt cái chớp này được. Nếu bạn dùng nhiều màn hình thì có khi mỗi màn hình chớp một lần. Còn trên X11 và Mac thì không bị chớp.
+
 ## Copy xong mà không thấy thông báo {#no-notification-after-copying}
 
 Bình thường mỗi lần copy, Snapit sẽ hiện một thông báo nhỏ. Không thấy thì nhiều khả năng máy bạn đang bật chế độ **Do Not Disturb** (không làm phiền). Thông báo vẫn có, chỉ là không bật lên thôi:

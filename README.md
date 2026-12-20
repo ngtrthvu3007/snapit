@@ -41,7 +41,7 @@ Step by step: [Install guide](docs/install.md).
 - The toolbar under the selection has pen, line, arrow, rectangle, highlighter and text, 8 colors and a custom one.
 - `snapit --capture-screen` (or **Copy screen** in the tray) copies the whole screen and saves it to Pictures, without selecting; on Linux, bind it to a key in your system settings (on macOS only the tray item works, so other programs can't use Snapit to take screenshots silently).
 - After a copy, a notification says the picture is on the clipboard (and where the file went for **Copy screen**).
-- The tray icon has **Capture**, **Copy screen**, **Change hotkey…**, **Start at login** and **Quit**.
+- The tray icon has **Capture**, **Copy screen**, **Change hotkey…**, **Save folder…**, **Start at login** and **Quit**.
 
 More: [How to use](docs/usage.md) · [Troubleshooting](docs/troubleshooting.md) · [Changelog](docs/changelog.md).
 

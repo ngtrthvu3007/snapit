@@ -104,9 +104,9 @@ pub fn resume(app: &AppHandle) {
 
 #[derive(Serialize)]
 pub struct HotkeyInfo {
-    hotkey: String,
+    pub hotkey: String,
     /// false on Wayland: the page explains how to bind the key in desktop settings
-    global: bool,
+    pub global: bool,
 }
 
 #[tauri::command]

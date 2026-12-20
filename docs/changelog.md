@@ -6,6 +6,11 @@ description: "What changed in each Snapit version, with links to the downloads."
 
 You can download every version from the [Releases page](https://github.com/ngtrthvu3007/snapit/releases). Want to hear about new versions? Add the [releases feed](https://github.com/ngtrthvu3007/snapit/releases.atom) to your RSS reader.
 
+## 1.0.1-beta.4 · December 20, 2026
+
+- Pick where pictures go: click the Snapit icon → **Save folder…**. Save and Copy screen both use it.
+- Opening Snapit again while it runs shows a small settings window: save folder, capture key and Start at login.
+
 ## 1.0.1-beta.3 · December 20, 2026
 
 The first public beta.

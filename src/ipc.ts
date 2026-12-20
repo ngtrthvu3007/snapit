@@ -17,3 +17,12 @@ type HotkeyInfo = { hotkey: string; global: boolean };
 export const hotkeyInfo = () => invoke<HotkeyInfo>("hotkey_info");
 /** Rejects with a readable message if the shortcut is taken. */
 export const setHotkey = (hotkey: string) => invoke<void>("set_hotkey", { hotkey });
+type Preferences = { save_folder: string; hotkey: HotkeyInfo; start_at_login: boolean };
+export const preferences = () => invoke<Preferences>("preferences");
+/** Resolves the new folder, or null if the picker was cancelled. */
+export const chooseSaveFolder = () => invoke<string | null>("choose_save_folder");
+export const openHotkey = () => invoke<void>("open_hotkey");
+/** Resolves the new state, read back from the system. */
+export const toggleStartAtLogin = () => invoke<boolean>("toggle_start_at_login");
+/** Snap on Wayland: asks the desktop once, then closes this window and starts a capture. */
+export const allowScreenshots = () => invoke<void>("allow_screenshots");

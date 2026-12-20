@@ -11,13 +11,13 @@ use image::{
     ExtendedColorType, ImageEncoder, RgbaImage,
     codecs::png::{CompressionType, FilterType, PngEncoder},
 };
-use tauri::{AppHandle, Manager, image::Image};
+use tauri::{AppHandle, Manager, WebviewWindow, image::Image};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use crate::{
     dialog::{notify, show_error, to_message},
-    output::{COPIED_TITLE, OutputLock, save_to_pictures},
-    overlay,
+    output::{COPIED_TITLE, OutputLock, save_to_folder},
+    overlay, settings,
 };
 
 #[cfg(target_os = "macos")]
@@ -80,7 +80,7 @@ pub fn trigger(app: &AppHandle) {
     std::thread::spawn(move || capture_and_open(app));
 }
 
-/// Copies the primary monitor straight to the clipboard and saves it to Pictures, no overlay.
+/// Copies the primary monitor straight to the clipboard and saves it to the save folder, no overlay.
 pub fn copy_screen(app: &AppHandle) {
     let output = app.state::<OutputLock>();
     let Some(_lock) = output.try_lock() else {
@@ -94,7 +94,7 @@ pub fn copy_screen(app: &AppHandle) {
     std::thread::spawn(move || {
         let result = within(CAPTURE_TIMEOUT, capture_primary).and_then(|image| {
             // a failed save still leaves the copy, so it's reported in the notification
-            let saved = save_to_pictures(&app, &image);
+            let saved = save_to_folder(&app, &image);
             let (width, height) = image.dimensions();
             app.clipboard()
                 .write_image(&Image::new_owned(image.into_raw(), width, height))
@@ -108,7 +108,7 @@ pub fn copy_screen(app: &AppHandle) {
                 notify(&app, COPIED_TITLE, &format!("Saved to {}", path.display()))
             }
             Ok(Err(message)) => notify(&app, COPIED_TITLE, &message),
-            Err(message) => show_error(&app, &message),
+            Err(message) => report(&app, &message),
         }
     });
 }
@@ -150,7 +150,41 @@ fn capture_and_open(app: AppHandle) {
 
 fn fail(app: &AppHandle, message: &str) {
     overlay::release_capture(app);
-    show_error(app, message);
+    report(app, message);
+}
+
+/// In a strict snap on Wayland, screenshots go through the desktop portal. Its one-time
+/// "allow screenshots?" question only shows while a Snapit window has focus, and the tray
+/// has none, so a failed capture opens the "Allow screenshots" window instead of an error.
+fn report(app: &AppHandle, message: &str) {
+    let in_snap = std::env::var_os("SNAP").is_some();
+    let wayland = std::env::var("XDG_SESSION_TYPE").as_deref() == Ok("wayland");
+    if !(in_snap && wayland) {
+        return show_error(app, message);
+    }
+
+    let main_thread_app = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Err(error) = settings::open_permission(&main_thread_app) {
+            show_error(&main_thread_app, &to_message(error));
+        }
+    });
+}
+
+/// The "Allow" button: a throwaway capture while this window has focus lets the portal ask.
+/// Once allowed, the window goes away and the real capture starts.
+#[tauri::command]
+pub async fn allow_screenshots(
+    app: AppHandle,
+    window: WebviewWindow,
+) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| within(CAPTURE_TIMEOUT, capture_primary))
+        .await
+        .map_err(to_message)??;
+
+    let _ = window.destroy();
+    trigger(&app);
+    Ok(())
 }
 
 /// Runs a capture on its own thread and gives up after `timeout`.

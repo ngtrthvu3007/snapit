@@ -107,6 +107,11 @@ pub fn run() {
         .on_window_event(on_window_event)
         .invoke_handler(tauri::generate_handler![
             overlay::close_overlays,
+            capture::allow_screenshots,
+            output::choose_save_folder,
+            settings::preferences,
+            settings::open_hotkey,
+            tray::toggle_start_at_login,
             output::copy_png,
             output::save_png,
             hotkey::hotkey_info,
@@ -153,7 +158,12 @@ fn on_second_instance(
     if has_flag(&arguments, CAPTURE_SCREEN_FLAG) {
         return;
     }
-    run_flags(app, &arguments);
+    if has_flag(&arguments, CAPTURE_FLAG) || has_flag(&arguments, CAPTURE_SCREEN_FLAG) {
+        run_flags(app, &arguments);
+    } else if let Err(error) = settings::open_preferences(app) {
+        // opening Snapit again (app icon, app menu) while it runs shows its settings
+        dialog::show_error(app, &error.to_string());
+    }
 }
 
 fn on_window_event(window: &tauri::Window, event: &WindowEvent) {

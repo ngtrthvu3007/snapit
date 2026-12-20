@@ -10,3 +10,9 @@ docs/.vitepress/cache
 _site
 .taste-skill
 .internal
+
+# snapcraft
+*.snap
+parts/
+stage/
+prime/

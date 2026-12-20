@@ -10,7 +10,7 @@ For anyone about to read or change the code. For using the app, see [How to use]
 
 Snapit is a Tauri 2 app. Rust handles screen capture, windows, shortcuts, the clipboard and files. The web side (plain TypeScript, no framework) handles selecting and drawing on a `<canvas>`.
 
-The app only has a tray icon, no main window. One capture goes like this:
+The app lives in the tray. Its only other windows are the overlays, the hotkey window, a small settings window (shown when Snapit is opened again while it runs) and, in the snap, an "Allow screenshots" window. One capture goes like this:
 
 ```
 hotkey / tray → Capture / `snapit --capture`
@@ -23,7 +23,7 @@ hotkey / tray → Capture / `snapit --capture`
   → Rust closes the overlays and releases the capture
 ```
 
-`snapit --capture-screen` and tray → **Copy screen** skip the overlay: Rust captures the primary monitor, saves it to the Pictures folder and writes it to the clipboard directly. Both copy paths end with a desktop notification. On macOS a second launch with `--capture-screen` is ignored: any local program can reach the single-instance socket, and it must not get silent screenshots through Snapit's Screen Recording permission. The `shot://` protocol only answers CORS for Snapit's own pages.
+`snapit --capture-screen` and tray → **Copy screen** skip the overlay: Rust captures the primary monitor, saves it to the save folder (`save_folder` in the config, else Pictures) and writes it to the clipboard directly. Both copy paths end with a desktop notification. On macOS a second launch with `--capture-screen` is ignored: any local program can reach the single-instance socket, and it must not get silent screenshots through Snapit's Screen Recording permission. The `shot://` protocol only answers CORS for Snapit's own pages.
 
 **Why freeze first, then select**, instead of a transparent layer over the live screen: transparent windows are fragile on Linux, and Wayland only allows capture through the portal. Capturing once and showing a still image behaves the same everywhere.
 
@@ -50,9 +50,9 @@ src-tauri/src/
   lib.rs                 only wires modules together: plugins, commands, events
   capture.rs             screen capture, `Shots`, `CaptureGuard`, macOS permission
   overlay.rs             open/close/hide/show overlays, the `shot://` scheme
-  output.rs              `copy_png`, `save_png`, `OutputLock`
+  output.rs              `copy_png`, `save_png`, `OutputLock`, the save folder
   hotkey.rs              global shortcut, changing it at runtime
-  settings.rs            hotkey window
+  settings.rs            hotkey, settings and "Allow screenshots" windows (all `settings.html`)
   tray.rs                tray menu
   autostart.rs           start at login
   config.rs              reads and writes config.json
@@ -78,6 +78,7 @@ Pure logic (rect math, toolbar placement, export size, shortcut strings) doesn't
 - **CSP** in `tauri.conf.json` only allows images from `'self'` and `shot:`, and IPC through `ipc:`. A new kind of resource needs a matching CSP entry.
 - **macOS:** overlays sit at window level 1000 to cover the menu bar and Dock; the app runs as an Accessory, so there is no Dock icon. Screen Recording permission is tied to the app's signature, so unsigned builds may lose it after every reinstall.
 - **Wayland:** no global shortcuts (users bind `snapit --capture` themselves), no window positioning (overlays go fullscreen on the builder to land on the right monitor). xcap calls the portal once per monitor; see the `ponytail:` comment in `capture.rs`.
+- **Snap** (`snap/snapcraft.yaml`, strict, `core24` + the gnome extension): the shell's screenshot API is blocked, so xcap uses the portal. The portal only asks "allow screenshots?" while a Snapit window has focus, so a failed capture in a snap on Wayland opens the "Allow screenshots" window (`capture::report`). Build with `snapcraft pack`; it builds from committed files only.
 - **Dev builds never register a login item**; only release builds start at login.
 
 ## Config
@@ -85,12 +86,13 @@ Pure logic (rect math, toolbar placement, export size, shortcut strings) doesn't
 `config.json` lives in the app's config folder (paths in [Troubleshooting](./troubleshooting.md)):
 
 ```json
-{ "hotkey": "CommandOrControl+Shift+2", "autostart_initialized": true }
+{ "hotkey": "CommandOrControl+Shift+2", "autostart_initialized": true, "save_folder": null }
 ```
 
 - No file → defaults, treated as the first run (autostart gets turned on).
 - Invalid file → error message, defaults for this run, the file is **not** overwritten and autostart is left alone.
 - `hotkey` uses the global-shortcut plugin syntax; the "Change hotkey…" window writes it for you.
+- `save_folder` is set by "Save folder…" (tray or settings window); `null` means Pictures.
 
 ## Running in development
 
