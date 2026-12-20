@@ -19,6 +19,7 @@ fn config(hotkey: &str, autostart_initialized: bool) -> Config {
     Config {
         hotkey: hotkey.into(),
         autostart_initialized,
+        save_folder: None,
     }
 }
 
@@ -63,4 +64,21 @@ fn with_hotkey_keeps_other_settings() {
 fn with_hotkey_on_broken_file_does_not_retrigger_first_launch() {
     // a broken file is replaced, but not with first-run state (that would re-enable autostart)
     assert_eq!(with_hotkey(Err("bad".into()), "F2"), config("F2", true));
+}
+
+#[test]
+fn save_folder_roundtrips_and_is_optional() {
+    let directory = temporary_directory("folder");
+    let with_folder = Config {
+        save_folder: Some("/tmp/shots".into()),
+        ..config("F1", true)
+    };
+    save(&directory, &with_folder).unwrap();
+    assert_eq!(load(&directory).unwrap(), with_folder);
+    // an old config without the field still loads
+    write_config(
+        &directory,
+        r#"{"hotkey":"F1","autostart_initialized":true}"#,
+    );
+    assert_eq!(load(&directory).unwrap().save_folder, None);
 }

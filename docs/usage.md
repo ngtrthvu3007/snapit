@@ -43,11 +43,11 @@ Press the capture key, then <kbd>Ctrl</kbd> <kbd>A</kbd>, then <kbd>Ctrl</kbd> <
 
 **Keep a picture as a file**
 
-Press the capture key, select, then <kbd>Ctrl</kbd> <kbd>S</kbd>. The save window opens in Pictures with a name like `Snapit_2026-12-20_09-05-07.png`. Type your own name, like `invoice`, and you get `invoice.png`.
+Press the capture key, select, then <kbd>Ctrl</kbd> <kbd>S</kbd>. The save window opens in your save folder (Pictures unless you changed it) with a name like `Snapit_2026-12-20_09-05-07.png`. Type your own name, like `invoice`, and you get `invoice.png`.
 
 ## Copy the whole screen in one go
 
-Click the Snapit icon → **Copy screen**. Your main screen is copied right away, no selecting. Snapit also saves it in Pictures as `Snapit_<date>_<time>.png`, and a message tells you where. If you have several screens, it takes the main one.
+Click the Snapit icon → **Copy screen**. Your main screen is copied right away, no selecting. Snapit also saves it in your save folder as `Snapit_<date>_<time>.png`, and a message tells you where. If you have several screens, it takes the main one.
 
 On Linux you can put this on a key too: make a shortcut that runs `snapit --capture-screen` (on Wayland, the same way as [the capture key](./install.md#setting-the-capture-key-on-wayland)).
 
@@ -76,6 +76,8 @@ These keys work the same on any keyboard language.
 ## Saving
 
 - The save window opens in **Pictures** with a name from the time you captured, like `Snapit_2026-11-18_09-05-07.png`.
+- Want another folder? Click the Snapit icon → **Save folder…** and pick one. The save window and **Copy screen** both use it from then on.
+- <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>C</kbd> only copies, it doesn't save a file. To keep one, use <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>S</kbd>, or **Copy screen**, which does both.
 - Type a name like `foo` and Snapit saves `foo.png`. If `foo.png` is already there, Snapit won't replace it. To replace it, click `foo.png` in the window and confirm.
 - **Cancel** takes you back to your capture. Nothing you drew is lost.
 
@@ -96,6 +98,10 @@ For example, to use <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd>: open **Change
 - Letters, numbers and Space need <kbd>⌘</kbd>, <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Shift</kbd> with them. F1–F24, PrintScreen, Pause, ScrollLock and Insert work alone.
 - If another app already uses that key, Snapit tells you and keeps your old one.
 - On Wayland, this window just explains how to set the key in your system settings. See [Install](./install.md#setting-the-capture-key-on-wayland).
+
+## Settings
+
+Snapit already running? Open it again from your app list or Dock and its settings window shows up: the save folder, the capture key and Start at login, each with a button to change it. The same options are in the Snapit icon's menu.
 
 ## Start at login
 

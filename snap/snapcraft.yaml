@@ -1,0 +1,92 @@
+name: snapit
+base: core24
+adopt-info: snapit
+title: Snapit
+contact: https://github.com/ngtrthvu3007/snapit/issues
+summary: Freeze the screen, select, mark it up, copy or save
+description: |
+  Snapit is a free, open-source screenshot tool. Press one key and your
+  screen freezes. Drag over what you want, draw on it with a pen, arrows,
+  boxes, a highlighter or text, then copy it or save it.
+
+  On Wayland, set a keyboard shortcut in your desktop settings that runs
+  `snapit --capture`.
+license: MIT
+website: https://ngtrthvu3007.github.io/snapit/
+source-code: https://github.com/ngtrthvu3007/snapit
+issues: https://github.com/ngtrthvu3007/snapit/issues
+icon: snap/gui/snapit.png
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+
+# WebKit starts its helper processes from the path it was built with.
+layout:
+  /usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1:
+    bind: $SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1
+
+# The single-instance plugin owns this name, so a second `snapit --capture`
+# reaches the running Snapit.
+slots:
+  single-instance:
+    interface: dbus
+    bus: session
+    name: io.github.ngtrthvu3007.Snapit.SingleInstance
+
+plugs:
+  single-instance-client:
+    interface: dbus
+    bus: session
+    name: io.github.ngtrthvu3007.Snapit.SingleInstance
+
+apps:
+  snapit:
+    command: usr/bin/snapit
+    desktop: usr/share/applications/snapit.desktop
+    extensions: [gnome]
+    # "Start at login" writes Snapit.desktop to $HOME/.config/autostart,
+    # which inside the snap is where snapd looks for it.
+    autostart: Snapit.desktop
+    plugs:
+      - home # Copy screen saves to ~/Pictures
+      - unity7 # the tray icon
+      - single-instance-client
+    slots:
+      - single-instance
+
+parts:
+  snapit:
+    plugin: nil
+    source: .
+    source-type: git # committed files only, not node_modules or target/
+    build-snaps:
+      - node/22/stable
+      - rustup/latest/stable
+    build-packages:
+      - libclang-dev
+      - libpipewire-0.3-dev
+      - libxcb1-dev
+      - libxrandr-dev
+      - libdbus-1-dev
+      - libgbm-dev
+      - libxdo-dev
+      - libssl-dev
+    override-build: |
+      # The gnome extension points this at the SDK's libc, which crashes rustup and build scripts.
+      unset LD_LIBRARY_PATH
+      craftctl set version="$(node -p 'require("./package.json").version')"
+      rustup default stable
+      npm ci
+      npx tauri build --no-bundle
+      install -Dm755 src-tauri/target/release/snapit "$CRAFT_PART_INSTALL/usr/bin/snapit"
+      install -Dm644 /dev/stdin "$CRAFT_PART_INSTALL/usr/share/applications/snapit.desktop" <<'EOF'
+      [Desktop Entry]
+      Type=Application
+      Name=Snapit
+      Comment=Freeze the screen, select, mark it up, copy or save
+      Exec=snapit
+      Icon=${SNAP}/meta/gui/icon.png
+      Categories=Utility;
+      Terminal=false
+      EOF

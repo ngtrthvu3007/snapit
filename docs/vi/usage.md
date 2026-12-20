@@ -43,11 +43,11 @@ Bấm phím chụp, rồi <kbd>Ctrl</kbd> <kbd>A</kbd> để chọn hết, rồi
 
 **Lưu ảnh lại để dùng sau**
 
-Bấm phím chụp, khoanh vùng, rồi bấm <kbd>Ctrl</kbd> <kbd>S</kbd>. Cửa sổ lưu sẽ mở sẵn thư mục Pictures, tên file đặt sẵn kiểu `Snapit_2026-12-20_09-05-07.png`. Bạn gõ tên mình thích, ví dụ `hoa-don`, là có file `hoa-don.png`.
+Bấm phím chụp, khoanh vùng, rồi bấm <kbd>Ctrl</kbd> <kbd>S</kbd>. Cửa sổ lưu sẽ mở sẵn thư mục lưu ảnh (mặc định là Pictures), tên file đặt sẵn kiểu `Snapit_2026-12-20_09-05-07.png`. Bạn gõ tên mình thích, ví dụ `hoa-don`, là có file `hoa-don.png`.
 
 ## Chụp nguyên màn hình chỉ với một cú bấm {#copy-the-whole-screen-in-one-go}
 
-Bấm biểu tượng Snapit → **Copy screen**. Snapit chụp luôn cả màn hình chính và copy sẵn cho bạn, không cần khoanh vùng. Ảnh cũng được lưu vào thư mục Pictures với tên `Snapit_<ngày>_<giờ>.png`, và thông báo hiện lên sẽ cho bạn biết file nằm ở đâu. Nếu cắm nhiều màn hình thì nó chụp màn hình chính.
+Bấm biểu tượng Snapit → **Copy screen**. Snapit chụp luôn cả màn hình chính và copy sẵn cho bạn, không cần khoanh vùng. Ảnh cũng được lưu vào thư mục lưu ảnh với tên `Snapit_<ngày>_<giờ>.png`, và thông báo hiện lên sẽ cho bạn biết file nằm ở đâu. Nếu cắm nhiều màn hình thì nó chụp màn hình chính.
 
 Trên Linux, bạn có thể gán việc này vào một phím cho tiện: tạo phím tắt chạy lệnh `snapit --capture-screen` (nếu dùng Wayland thì làm giống hệt phần [đặt phím chụp](./install.md#setting-the-capture-key-on-wayland)).
 
@@ -75,7 +75,9 @@ Trên Linux, bạn có thể gán việc này vào một phím cho tiện: tạo
 
 ## Lưu ảnh {#saving}
 
-- Cửa sổ lưu luôn mở sẵn thư mục **Pictures**, tên file đặt theo giờ chụp, ví dụ `Snapit_2026-11-18_09-05-07.png`.
+- Cửa sổ lưu mở sẵn thư mục **Pictures**, tên file đặt theo giờ chụp, ví dụ `Snapit_2026-11-18_09-05-07.png`.
+- Muốn lưu chỗ khác thì bấm biểu tượng Snapit → **Save folder…** rồi chọn thư mục. Từ đó về sau cửa sổ lưu và **Copy screen** đều dùng thư mục này.
+- Bấm <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>C</kbd> thì chỉ copy thôi, không lưu file nào cả. Muốn giữ lại file thì bấm <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>S</kbd>, hoặc dùng **Copy screen**, vừa copy vừa lưu luôn.
 - Bạn chỉ cần gõ tên, ví dụ `abc`, Snapit tự thêm đuôi thành `abc.png`. Nếu trong thư mục đã có `abc.png` thì Snapit sẽ không lưu đè lên. Muốn thay file cũ thật thì bấm chọn đúng file `abc.png` trong cửa sổ rồi xác nhận.
 - Lỡ bấm lưu mà đổi ý thì bấm **Cancel**, bạn sẽ quay về ảnh đang chụp, những gì đã vẽ vẫn còn nguyên.
 
@@ -96,6 +98,10 @@ Ví dụ muốn chụp bằng <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd>: m�
 - Nếu dùng chữ cái, số hoặc phím cách thì phải bấm kèm <kbd>⌘</kbd>, <kbd>Ctrl</kbd>, <kbd>Alt</kbd> hoặc <kbd>Shift</kbd>. Còn F1–F24, PrintScreen, Pause, ScrollLock và Insert thì dùng một mình được.
 - Nếu phím đó đã có app khác dùng rồi, Snapit sẽ báo cho bạn và giữ nguyên phím cũ.
 - Trên Wayland, cửa sổ này chỉ hướng dẫn bạn đặt phím trong cài đặt của máy thôi. Xem phần [Cài đặt](./install.md#setting-the-capture-key-on-wayland).
+
+## Cài đặt {#settings}
+
+Snapit đang chạy mà bạn mở nó thêm lần nữa (từ danh sách app hay Dock) thì sẽ hiện cửa sổ cài đặt: thư mục lưu ảnh, phím chụp và chế độ tự bật khi mở máy, chỗ nào cũng có nút để đổi. Mấy mục này cũng có sẵn trong menu của biểu tượng Snapit.
 
 ## Tự bật khi mở máy {#start-at-login}
 

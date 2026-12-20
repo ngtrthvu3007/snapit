@@ -15,7 +15,8 @@ use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_dialog::DialogExt;
 
 use crate::{
-    dialog::{notify, to_message},
+    config,
+    dialog::{notify, show_error, to_message},
     overlay::{destroy_overlays, hide_overlays, show_overlays},
 };
 
@@ -88,12 +89,77 @@ pub async fn copy_png(app: AppHandle, request: Request<'_>) -> Result<(), String
     Ok(())
 }
 
-/// Quick snapshot: writes `Snapit_<time>.png` to the Pictures folder.
-pub(crate) fn save_to_pictures(
+/// The folder picked with "Save folder…", else Pictures.
+fn save_directory(app: &AppHandle) -> Result<PathBuf, String> {
+    let picked = app
+        .path()
+        .app_config_dir()
+        .ok()
+        .and_then(|directory| config::load(&directory).ok())
+        .and_then(|config| config.save_folder);
+    match picked {
+        Some(folder) => Ok(folder),
+        None => app.path().picture_dir().map_err(to_message),
+    }
+}
+
+/// The tray's "Save folder…": asks for a folder and remembers it in the config.
+pub fn pick_save_folder(app: &AppHandle) {
+    let app = app.clone();
+    folder_dialog(&app).pick_folder(move |picked| {
+        let Some(picked) = picked else { return };
+        match picked.into_path().map_err(to_message).and_then(|folder| {
+            remember_save_folder(&app, &folder)?;
+            Ok(folder)
+        }) {
+            Ok(folder) => {
+                notify(&app, "Save folder changed", &folder.display().to_string())
+            }
+            Err(message) => show_error(&app, &message),
+        }
+    });
+}
+
+/// The settings window's "Change…": same as the tray item, returns the new folder (None on cancel).
+#[tauri::command]
+pub async fn choose_save_folder(app: AppHandle) -> Result<Option<String>, String> {
+    let Some(picked) = folder_dialog(&app).blocking_pick_folder() else {
+        return Ok(None);
+    };
+    let folder = picked.into_path().map_err(to_message)?;
+    remember_save_folder(&app, &folder)?;
+    Ok(Some(folder.display().to_string()))
+}
+
+pub fn save_folder_label(app: &AppHandle) -> String {
+    save_directory(app)
+        .map(|folder| folder.display().to_string())
+        .unwrap_or_default()
+}
+
+fn folder_dialog(app: &AppHandle) -> tauri_plugin_dialog::FileDialogBuilder<tauri::Wry> {
+    let dialog = app.dialog().file().set_title("Save screenshots to");
+    match save_directory(app) {
+        Ok(current) => dialog.set_directory(current),
+        Err(_) => dialog,
+    }
+}
+
+fn remember_save_folder(app: &AppHandle, folder: &Path) -> Result<(), String> {
+    let directory = app.path().app_config_dir().map_err(to_message)?;
+    let updated = config::updated(config::load(&directory), |config| {
+        config.save_folder = Some(folder.to_path_buf());
+    });
+    config::save(&directory, &updated)
+        .map_err(|error| format!("Could not change the save folder: {error}"))
+}
+
+/// Quick snapshot: writes `Snapit_<time>.png` to the save folder.
+pub(crate) fn save_to_folder(
     app: &AppHandle,
     image: &image::RgbaImage,
 ) -> Result<PathBuf, String> {
-    let directory = app.path().picture_dir().map_err(to_message)?;
+    let directory = save_directory(app)?;
     std::fs::create_dir_all(&directory).map_err(|error| save_error(&directory, error))?;
 
     let path = directory.join(default_filename(Local::now().naive_local()));
@@ -133,8 +199,8 @@ fn ask_and_write(app: &AppHandle, png: &[u8]) -> Result<bool, String> {
         .set_file_name(file_name)
         .add_filter("PNG", &[PNG_EXTENSION]);
 
-    if let Ok(pictures) = app.path().picture_dir() {
-        dialog = dialog.set_directory(pictures);
+    if let Ok(directory) = save_directory(app) {
+        dialog = dialog.set_directory(directory);
     }
 
     let Some(picked) = dialog.blocking_save_file() else {

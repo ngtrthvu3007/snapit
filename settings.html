@@ -37,6 +37,39 @@
           <button id="close" type="button" class="primary">Close</button>
         </div>
       </section>
+      <section id="preferences" hidden>
+        <div class="row">
+          <div>
+            <label>Save folder</label>
+            <p id="folder-path"></p>
+          </div>
+          <button id="change-folder" type="button">Change…</button>
+        </div>
+        <div class="row">
+          <div>
+            <label>Capture hotkey</label>
+            <p id="hotkey-label"></p>
+          </div>
+          <button id="change-hotkey" type="button">Change…</button>
+        </div>
+        <div class="row">
+          <label for="start-at-login">Start at login</label>
+          <input id="start-at-login" type="checkbox" />
+        </div>
+        <p id="preferences-status" role="status"></p>
+      </section>
+      <section id="permission" hidden>
+        <h1>Allow screenshots</h1>
+        <p>
+          Snapit needs your OK once before it can take screenshots. Press Allow, then
+          choose Allow when your desktop asks.
+        </p>
+        <p id="permission-status" role="status"></p>
+        <div class="actions">
+          <button id="permission-cancel" type="button">Cancel</button>
+          <button id="allow" type="button" class="primary">Allow</button>
+        </div>
+      </section>
     </main>
   </body>
 </html>

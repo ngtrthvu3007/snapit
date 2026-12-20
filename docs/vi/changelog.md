@@ -6,6 +6,11 @@ description: "Mỗi phiên bản Snapit có gì mới, kèm link tải."
 
 Mọi phiên bản đều tải được ở [trang Releases](https://github.com/ngtrthvu3007/snapit/releases). Muốn biết ngay khi có bản mới thì thêm [link RSS này](https://github.com/ngtrthvu3007/snapit/releases.atom) vào app đọc tin (RSS reader) của bạn.
 
+## 1.0.1-beta.4 · 20/12/2026
+
+- Chọn được nơi lưu ảnh: bấm biểu tượng Snapit → **Save folder…**. Cả Save lẫn Copy screen đều lưu vào đó.
+- Snapit đang chạy mà mở lại lần nữa thì hiện cửa sổ cài đặt nhỏ: thư mục lưu ảnh, phím chụp và tự bật khi mở máy.
+
 ## 1.0.1-beta.3 · 20/12/2026
 
 Bản beta công khai đầu tiên.

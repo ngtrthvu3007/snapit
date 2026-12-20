@@ -14,7 +14,7 @@ Here is everything Snapit adds, changes or asks for, where to find it, and how t
 | Start at login    | macOS: `~/Library/LaunchAgents/Snapit.plist`<br>Linux: `~/.config/autostart/Snapit.desktop`                                                     | Snapit icon → **Start at login**                                       |
 | Capture key       | In the settings file. On [Wayland](./install.md#setting-the-capture-key-on-wayland), in your desktop's keyboard settings                                                                             | Snapit icon → **Change hotkey…**, or your keyboard settings on Wayland |
 | Copied pictures   | Your clipboard, until you copy something else                                                                                                     | Nothing to clean up                                                    |
-| Saved pictures    | Wherever you save them. **Copy screen** saves to **Pictures** as `Snapit_<date>_<time>.png`                                                       | Move or delete them like any file                                      |
+| Saved pictures    | Wherever you save them. **Copy screen** saves to your save folder (**Pictures** unless you changed it) as `Snapit_<date>_<time>.png`| Move or delete them like any file                                      |
 | Notifications     | Your system's notification list, after each copy                                                                                                  | Your notification settings, or Do Not Disturb                          |
 | Screen permission | macOS: **Privacy & Security → Screen Recording**. GNOME on Wayland: asked once, then remembered                                                  | Turn it off there. Snapit can't capture until you allow it again       |
 
@@ -27,12 +27,14 @@ Snapit makes it the first time it runs. It looks like this:
 ```json
 {
   "hotkey": "PrintScreen",
-  "autostart_initialized": true
+  "autostart_initialized": true,
+  "save_folder": null
 }
 ```
 
 - `hotkey`: your capture key. For example `"PrintScreen"`, `"F9"`, `"Control+Shift+KeyS"`, or `"CommandOrControl+Shift+2"` (the Mac default). The easy way to change it is **Change hotkey…**, which also checks the key is free.
 - `autostart_initialized`: Snapit turns on Start at login only once, the first time. This line remembers that, so it never turns it back on after you switched it off. Leave it alone.
+- `save_folder`: where Save and Copy screen put pictures, like `"/home/you/Screenshots"`. `null` means Pictures. The easy way to change it is **Save folder…**.
 
 Want to edit it by hand? Quit Snapit first (icon → **Quit**), save the file, then open Snapit again. If you make a mistake, Snapit tells you, uses its normal settings and leaves your file as it is. Delete the file to start fresh.
 

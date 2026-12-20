@@ -27,6 +27,10 @@ Tip for developers: stop `npm run tauri dev` with <kbd>Ctrl</kbd> <kbd>C</kbd>, 
 
 The first time, GNOME asks if Snapit may take screenshots, and Snapit waits for your answer. The question can hide behind other windows or on another desktop, so look around and click allow. After 30 seconds without an answer, Snapit gives up and tells you; just press the key again. Still nothing? Quit Snapit from the top bar icon and open it again.
 
+## On Wayland, the screen flashes before Snapit opens
+
+That's normal. On Wayland, apps aren't allowed to take screenshots by themselves, so Snapit asks your desktop to take one, and GNOME flashes the screen each time it does. Snapit can't turn the flash off. With more than one screen, you may see it once per screen. On X11 and macOS there is no flash.
+
 ## No notification after copying
 
 Snapit shows a small message after every copy. If you don't see it, **Do Not Disturb** is probably on. The messages still arrive, they just don't pop up:

@@ -14,7 +14,7 @@ Trang này liệt kê hết những gì Snapit tạo ra, thay đổi hay xin quy
 | Tự bật khi mở máy    | macOS: `~/Library/LaunchAgents/Snapit.plist`<br>Linux: `~/.config/autostart/Snapit.desktop`                                                     | Biểu tượng Snapit → **Start at login**                                        |
 | Phím chụp            | Trong file cài đặt. Trên [Wayland](./install.md#setting-the-capture-key-on-wayland) thì nằm trong cài đặt bàn phím của máy                                                                           | Biểu tượng Snapit → **Change hotkey…**, hoặc cài đặt bàn phím trên Wayland    |
 | Ảnh đã copy          | Clipboard của bạn, tới khi bạn copy thứ khác                                                                                                      | Không cần dọn                                                                 |
-| Ảnh đã lưu           | Nơi bạn chọn khi lưu. **Copy screen** lưu vào **Pictures** với tên `Snapit_<ngày>_<giờ>.png`                                                      | Di chuyển hoặc xoá như file bình thường                                       |
+| Ảnh đã lưu           | Nơi bạn chọn khi lưu. **Copy screen** lưu vào thư mục lưu ảnh (mặc định là **Pictures**) với tên `Snapit_<ngày>_<giờ>.png`| Di chuyển hoặc xoá như file bình thường                                       |
 | Thông báo            | Danh sách thông báo của máy, sau mỗi lần copy                                                                                                     | Cài đặt thông báo, hoặc Do Not Disturb                                        |
 | Quyền chụp màn hình  | macOS: **Privacy & Security → Screen Recording**. GNOME trên Wayland: hỏi một lần rồi nhớ                                                         | Tắt ở đó. Snapit sẽ không chụp được tới khi bạn cho phép lại                  |
 
@@ -27,12 +27,14 @@ Lần đầu chạy, Snapit tự tạo file này. Bên trong trông như vầy:
 ```json
 {
   "hotkey": "PrintScreen",
-  "autostart_initialized": true
+  "autostart_initialized": true,
+  "save_folder": null
 }
 ```
 
 - `hotkey`: phím chụp đang dùng. Ví dụ `"PrintScreen"`, `"F9"`, `"Control+Shift+KeyS"`, hay `"CommandOrControl+Shift+2"` (mặc định trên Mac). Muốn đổi thì dùng **Change hotkey…** là dễ nhất, nó còn kiểm tra giúp xem phím đó có app nào khác dùng chưa.
 - `autostart_initialized`: lần chạy đầu tiên, Snapit tự bật chế độ "tự bật khi mở máy" đúng một lần. Dòng này để nó nhớ là đã làm rồi, nên sau này bạn tắt đi thì nó không tự bật lại nữa. Bạn cứ để nguyên dòng này.
+- `save_folder`: thư mục lưu ảnh khi bấm Save hay Copy screen, ví dụ `"/home/ban/Screenshots"`. Để `null` nghĩa là lưu vào Pictures. Muốn đổi thì dùng **Save folder…** cho tiện.
 
 Nếu muốn tự sửa file bằng tay, bạn tắt Snapit trước (biểu tượng → **Quit**), sửa và lưu file, rồi mới mở lại Snapit. Lỡ sửa sai thì Snapit sẽ báo, tạm dùng cài đặt mặc định và để nguyên file cho bạn sửa lại. Muốn làm lại từ đầu thì xoá file đi là xong.
 
@@ -41,7 +43,7 @@ Nếu muốn tự sửa file bằng tay, bạn tắt Snapit trước (biểu tư
 - **Tự bật khi mở máy:** bấm biểu tượng Snapit → **Start at login**. Snapit sẽ nhớ lựa chọn của bạn.
 - **Thông báo:** tắt thông báo của Snapit trong phần cài đặt thông báo của máy, hoặc bật Do Not Disturb. Tắt rồi thì copy và lưu vẫn chạy như thường.
 - **Quyền chụp màn hình:** trên Mac thì gỡ trong mục Screen Recording. Trên GNOME thì chính máy bạn ghi nhớ câu trả lời, không nằm trong Snapit.
-- **Không muốn Copy screen tự lưu ảnh vào Pictures:** thì dùng phím chụp rồi bấm <kbd>Ctrl</kbd> <kbd>A</kbd>, <kbd>Ctrl</kbd> <kbd>C</kbd>. Chỉ riêng **Copy screen** là tự lưu file.
+- **Không muốn Copy screen tự lưu ảnh:** thì dùng phím chụp rồi bấm <kbd>Ctrl</kbd> <kbd>A</kbd>, <kbd>Ctrl</kbd> <kbd>C</kbd>. Chỉ riêng **Copy screen** là tự lưu file.
 
 ## Gỡ Snapit cho sạch {#removing-snapit-completely}
 
