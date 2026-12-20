@@ -4,7 +4,7 @@ import { withBase } from "vitepress";
 
 # How to use
 
-<video :src="withBase('/images/demo.webm')" :poster="withBase('/images/draw.png')" autoplay muted loop playsinline style="width:100%;border-radius:8px"></video>
+<video :src="withBase('/images/demo.webm')" :poster="withBase('/images/demo-poster.webp')" autoplay muted loop playsinline style="width:100%;border-radius:8px"></video>
 
 ## Capture
 
@@ -17,9 +17,30 @@ import { withBase } from "vitepress";
 
    ![A red box around a lighthouse, an arrow, a note and 06:30 highlighted in yellow](/images/draw.png)
 
-4. <kbd>⌘</kbd> <kbd>C</kbd> copies it so you can paste it anywhere, <kbd>⌘</kbd> <kbd>S</kbd> saves a PNG.
+4. <kbd>⌘</kbd> <kbd>C</kbd> copies it so you can paste it anywhere (a notification confirms it), <kbd>⌘</kbd> <kbd>S</kbd> saves a PNG.
 
 With several screens, each screen gets its own frozen layer; select on whichever one you like.
+
+## Examples
+
+**Point at a bug in a chat**
+
+1. Press the capture key.
+2. Drag over the broken part.
+3. Pick the rectangle and draw a box around it, then the arrow, then **T** and type what's wrong.
+4. <kbd>Ctrl</kbd> <kbd>C</kbd> (<kbd>⌘</kbd> <kbd>C</kbd> on a Mac), switch to the chat and paste with <kbd>Ctrl</kbd> <kbd>V</kbd>.
+
+**Send your whole screen**
+
+Press the capture key, then <kbd>Ctrl</kbd> <kbd>A</kbd> and <kbd>Ctrl</kbd> <kbd>C</kbd>. Faster still, without drawing: **Copy screen** in the menu bar icon.
+
+**Keep a picture as a file**
+
+Press the capture key, select, then <kbd>Ctrl</kbd> <kbd>S</kbd>. The save dialog opens in Pictures with a name like `Snapit_2026-12-20_09-05-07.png`; type a new name such as `invoice` and Snapit saves `invoice.png`.
+
+## Copy the whole screen in one go
+
+**Copy screen** in the menu bar icon copies the main screen straight to the clipboard and saves it as `Snapit_<date>_<time>.png` in your Pictures folder, no selection needed. A notification tells you it's done and where the file went. With several screens it takes the main one. On Linux, to do it with a key, bind one to `snapit --capture-screen` in your system's keyboard settings (on Wayland, the same way as [the capture key](./install.md#setting-the-capture-key-on-wayland)).
 
 ## Toolbar
 
@@ -35,6 +56,7 @@ Click the selected tool again to turn it off; dragging inside the selection then
 
 | Action                      | macOS                     | Linux                        |
 | --------------------------- | ------------------------- | ---------------------------- |
+| Select the whole screen | <kbd>⌘</kbd> <kbd>A</kbd> | <kbd>Ctrl</kbd> <kbd>A</kbd> |
 | Copy to clipboard and close | <kbd>⌘</kbd> <kbd>C</kbd> | <kbd>Ctrl</kbd> <kbd>C</kbd> |
 | Save as PNG                 | <kbd>⌘</kbd> <kbd>S</kbd> | <kbd>Ctrl</kbd> <kbd>S</kbd> |
 | Undo the last shape         | <kbd>⌘</kbd> <kbd>Z</kbd> | <kbd>Ctrl</kbd> <kbd>Z</kbd> |
@@ -57,6 +79,8 @@ Shortcuts match the physical key, so they work with any keyboard layout.
 ## Changing the capture key
 
 Menu bar icon → **Change hotkey…** → press the new combination → **Save**. It works right away, no restart needed.
+
+For example, to capture with <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd>: open **Change hotkey…**, click the box, hold <kbd>Ctrl</kbd> and <kbd>Shift</kbd>, press <kbd>S</kbd>, then **Save**.
 
 ![The Change hotkey window showing a newly pressed combination](/images/hotkey.png)
 
