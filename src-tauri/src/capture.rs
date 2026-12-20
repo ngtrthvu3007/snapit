@@ -1,6 +1,10 @@
-use std::sync::{
-    Mutex, MutexGuard,
-    atomic::{AtomicBool, Ordering},
+use std::{
+    sync::{
+        Mutex, MutexGuard,
+        atomic::{AtomicBool, Ordering},
+        mpsc::{self, RecvTimeoutError},
+    },
+    time::Duration,
 };
 
 use image::{
@@ -20,6 +24,10 @@ use crate::{
 const PERMISSION_MESSAGE: &str = "Snapit needs Screen Recording permission. Enable it in System Settings → \
      Privacy & Security → Screen Recording, then restart Snapit.";
 const NO_MONITORS_MESSAGE: &str = "No screen found to capture.";
+/// Long enough to answer the desktop's "allow screenshots?" question the first time.
+const CAPTURE_TIMEOUT: Duration = Duration::from_secs(30);
+pub(crate) const TIMEOUT_MESSAGE: &str = "The screenshot took too long. If your desktop asked whether \
+     Snapit may take screenshots, the question may be hidden behind other windows: allow it, then try again.";
 
 /// One monitor's frozen image. Position and size are logical points; `png` is in native pixels.
 pub struct Shot {
@@ -84,7 +92,7 @@ pub fn copy_screen(app: &AppHandle) {
 
     let app = app.clone();
     std::thread::spawn(move || {
-        let result = capture_primary().and_then(|image| {
+        let result = within(CAPTURE_TIMEOUT, capture_primary).and_then(|image| {
             // a failed save still leaves the copy, so it's reported in the notification
             let saved = save_to_pictures(&app, &image);
             let (width, height) = image.dimensions();
@@ -120,7 +128,7 @@ fn capture_primary() -> Result<RgbaImage, String> {
 }
 
 fn capture_and_open(app: AppHandle) {
-    let shots = match capture_all() {
+    let shots = match within(CAPTURE_TIMEOUT, capture_all) {
         Ok(shots) => shots,
         Err(message) => return fail(&app, &message),
     };
@@ -143,6 +151,25 @@ fn capture_and_open(app: AppHandle) {
 fn fail(app: &AppHandle, message: &str) {
     overlay::release_capture(app);
     show_error(app, message);
+}
+
+/// Runs a capture on its own thread and gives up after `timeout`.
+/// The Wayland portal can wait forever for an unanswered permission prompt; without
+/// this the capture guard stays taken and every later key press is silently ignored.
+/// A capture that finishes after the timeout is dropped, so no overlay opens out of nowhere.
+pub(crate) fn within<T: Send + 'static>(
+    timeout: Duration,
+    capture: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let (sender, receiver) = mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(capture());
+    });
+    match receiver.recv_timeout(timeout) {
+        Ok(result) => result,
+        Err(RecvTimeoutError::Timeout) => Err(TIMEOUT_MESSAGE.into()),
+        Err(RecvTimeoutError::Disconnected) => Err("The screenshot failed.".into()),
+    }
 }
 
 /// No monitors means no overlay ever opens and the capture never releases, so it's an error.

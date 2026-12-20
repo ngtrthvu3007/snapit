@@ -36,7 +36,8 @@
       title="Snapit releases"
       href="https://github.com/ngtrthvu3007/snapit/releases.atom"
     />
-    <meta name="theme-color" content="#fafafa" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://ngtrthvu3007.github.io/snapit/" />
     <script type="application/ld+json">
       {
@@ -77,6 +78,8 @@
         --ink: #18181b;
         --muted: #52525b;
         --line: #e4e4e7;
+        --btn-hover: #2e2e33;
+        color-scheme: light dark;
         --radius: 14px;
         --wrap: 1200px;
         --pad: clamp(20px, 4vw, 48px);
@@ -84,6 +87,23 @@
         --font: "Geist", system-ui, sans-serif;
         --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
         --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      /* follows the system theme, same palette as the docs' dark mode */
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #18181b;
+          --surface: #111113;
+          --card: #202023;
+          --ink: #fafafa;
+          --muted: #a1a1aa;
+          --line: #2e2e33;
+          --btn-hover: #d4d4d8;
+        }
+        /* single-colour dark marks: the logo and the Apple icon */
+        img[src="favicon.svg"],
+        img[src="icons/apple.svg"] {
+          filter: invert(1);
+        }
       }
 
       * {
@@ -194,7 +214,7 @@
           background 0.18s var(--ease);
       }
       .btn:hover {
-        background: #2e2e33;
+        background: var(--btn-hover);
         transform: translateY(-1px);
       }
       .btn:active {
@@ -735,14 +755,16 @@
           <div class="banner">
             <div class="demo">
               <video
-                src="images/demo.webm"
                 poster="images/demo-poster.webp"
                 autoplay
                 muted
                 loop
                 playsinline
                 aria-label="Snapit in use: a report is frozen, the chart is selected, the best day gets a red box, an arrow and a note, then it is copied"
-              ></video>
+              >
+                <source src="images/demo.mp4" type="video/mp4" />
+                <source src="images/demo.webm" type="video/webm" />
+              </video>
               <button
                 class="demo__pause"
                 type="button"

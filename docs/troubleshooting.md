@@ -10,9 +10,22 @@ Some fixes below are only for **Wayland**, the newer screen system most Linux de
 
 Is the Snapit icon in your menu bar or top bar? If not, open Snapit again. On Wayland, check your key under **Custom Shortcuts** (see [Install](./install.md#setting-the-capture-key-on-wayland)).
 
+## Snapit stopped responding
+
+The icon is there, but the capture key and the menu do nothing. Close Snapit for good and open it again. In a terminal:
+
+```sh
+pkill -9 snapit
+snapit &
+```
+
+On a Mac, open **Activity Monitor**, find **Snapit**, click **✕** and choose **Force Quit**, then open it again.
+
+Tip for developers: stop `npm run tauri dev` with <kbd>Ctrl</kbd> <kbd>C</kbd>, not <kbd>Ctrl</kbd> <kbd>Z</kbd>. <kbd>Ctrl</kbd> <kbd>Z</kbd> only pauses it, and a paused Snapit makes every other Snapit wait for it.
+
 ## On Wayland, the first capture never shows up
 
-The first time, GNOME asks if Snapit may take screenshots. Snapit waits until you answer. The question can hide behind other windows or on another desktop, so look around and click allow. Can't find it? Quit Snapit from the top bar icon and open it again.
+The first time, GNOME asks if Snapit may take screenshots, and Snapit waits for your answer. The question can hide behind other windows or on another desktop, so look around and click allow. After 30 seconds without an answer, Snapit gives up and tells you; just press the key again. Still nothing? Quit Snapit from the top bar icon and open it again.
 
 ## No notification after copying
 

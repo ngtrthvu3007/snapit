@@ -34,6 +34,14 @@ sha256sum -c SHA256SUMS --ignore-missing
 
 Thấy chữ `OK` hiện sau tên file là yên tâm dùng. Còn nếu báo lỗi thì xoá file đó đi và tải lại.
 
+Nếu máy bạn có sẵn [GitHub CLI](https://cli.github.com/) (lệnh `gh`) thì còn một cách nữa: hỏi thẳng GitHub xem file này có đúng là file đã phát hành cho phiên bản đó không:
+
+```sh
+gh release verify-asset v1.0.1-beta.2 ./Snapit_1.0.1-beta.2_amd64.deb -R ngtrthvu3007/snapit
+```
+
+Nhớ đổi số phiên bản và tên file cho đúng với file bạn tải.
+
 ## Trên Mac {#macos}
 
 1. Mở file `.dmg`, kéo biểu tượng Snapit thả vào thư mục **Applications**.

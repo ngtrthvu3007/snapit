@@ -17,6 +17,7 @@
   },
   "bundle": {
     "active": true,
+    "category": "Utility",
     "targets": ["dmg", "app", "deb", "appimage"],
     "macOS": {
       "minimumSystemVersion": "13.0",

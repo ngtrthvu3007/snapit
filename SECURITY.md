@@ -13,6 +13,10 @@ sha256sum -c SHA256SUMS --ignore-missing          # Linux
 shasum -a 256 -c SHA256SUMS --ignore-missing      # macOS
 ```
 
+Published releases are immutable and carry a GitHub attestation, so the GitHub
+CLI can check a file too:
+`gh release verify-asset <tag> <file> -R ngtrthvu3007/snapit`.
+
 ## What Snapit does
 
 - No network access: no HTTP library, no update check, no analytics.

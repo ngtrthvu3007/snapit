@@ -69,7 +69,7 @@ Pure logic (rect math, toolbar placement, export size, shortcut strings) doesn't
 
 ## Things to know before changing code
 
-- **One capture at a time.** `CaptureGuard` is held from the key press until the overlays close. Every exit path (capture error, overlay failed to open, Alt+F4, page error at startup) must go through `release_capture`, or the capture key stays dead until the app restarts.
+- **One capture at a time.** `CaptureGuard` is held from the key press until the overlays close. Every exit path (capture error, overlay failed to open, Alt+F4, page error at startup) must go through `release_capture`, or the capture key stays dead until the app restarts. The capture itself runs under `capture::within` with a 30 s limit: the Wayland portal can block forever on an unanswered permission prompt. Likewise a second launch gives up after 20 s if it never reaches `setup` (`exit_if_stuck_forwarding` in `lib.rs`): the single-instance plugin waits on the D-Bus reply with no limit, so a frozen or Ctrl+Z-stopped instance would otherwise leave one hung process per key press.
 - **Copy and Save share `OutputLock`.** Both act on every overlay, so with several monitors only one export runs at a time.
 - **Overlay labels** are `overlay-<capture>-<monitor>`. The capture number keeps a late "destroyed" event from the previous capture from releasing the new one. The page learns its monitor from `?monitor=` in its URL.
 - **Resolution:** images in memory are real pixels, page coordinates are CSS px. `editor.scale` (`width`/`height` per axis, read live because the window can resize after showing) converts between them. On export the crop origin is rounded so images stay sharp at 1.25× / 1.5×.

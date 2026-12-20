@@ -14,6 +14,11 @@ mod tray;
 #[cfg(test)]
 mod tests;
 
+use std::{
+    sync::atomic::{AtomicBool, Ordering},
+    time::Duration,
+};
+
 use capture::{CaptureGuard, Shots};
 use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
@@ -22,6 +27,28 @@ use tauri_plugin_autostart::MacosLauncher;
 const CAPTURE_FLAG: &str = "--capture";
 /// `snapit --capture-screen` copies the whole screen without an overlay.
 const CAPTURE_SCREEN_FLAG: &str = "--capture-screen";
+
+/// Set once `setup` runs: only the running instance gets that far.
+static STARTED: AtomicBool = AtomicBool::new(false);
+/// A second launch normally hands over its arguments in milliseconds; this only
+/// has to stay clear of a slow cold start of the first instance.
+const FORWARD_TIMEOUT: Duration = Duration::from_secs(20);
+
+/// A second launch forwards its arguments to the running instance over D-Bus and
+/// waits for the reply with no time limit (inside the single-instance plugin). If the
+/// running instance is frozen, or stopped with Ctrl+Z, every key press would leave
+/// one more process hanging. Anything that hasn't reached `setup` in time gives up.
+fn exit_if_stuck_forwarding() {
+    std::thread::spawn(|| {
+        std::thread::sleep(FORWARD_TIMEOUT);
+        if !STARTED.load(Ordering::Acquire) {
+            eprintln!(
+                "error: Snapit is already running but not responding. Quit it, or end the \"snapit\" process, then open Snapit again."
+            );
+            std::process::exit(1);
+        }
+    });
+}
 
 fn has_flag(arguments: &[String], flag: &str) -> bool {
     arguments.iter().any(|argument| argument == flag)
@@ -59,6 +86,8 @@ fn load_config(app: &AppHandle) -> tauri::Result<config::Config> {
 }
 
 pub fn run() {
+    exit_if_stuck_forwarding();
+
     let app = tauri::Builder::default()
         // must come first: a second launch forwards its args here and exits
         .plugin(tauri_plugin_single_instance::init(on_second_instance))
@@ -99,6 +128,8 @@ pub fn run() {
 }
 
 fn setup(app: &AppHandle) -> tauri::Result<()> {
+    STARTED.store(true, Ordering::Release);
+
     // tray icon only, no Dock icon
     #[cfg(target_os = "macos")]
     app.set_activation_policy(tauri::ActivationPolicy::Accessory)?;
