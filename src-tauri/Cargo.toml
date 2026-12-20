@@ -3,6 +3,7 @@ name = "snapit"
 description = "Screenshot tool: freeze the screen, select, annotate, copy or save"
 edition = "2024"
 license = "MIT"
+authors = ["ngtrthvu"]
 
 [lib]
 name = "snapit_lib"
@@ -23,6 +24,7 @@ chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-global-shortcut = "2.4.1"
 tauri-plugin-autostart = "2.7.0"
+tauri-plugin-notification = "2.8.1"
 
 [profile.release]
 codegen-units = 1

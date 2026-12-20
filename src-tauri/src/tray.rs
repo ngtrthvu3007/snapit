@@ -18,6 +18,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         |id: &str, label: &str| MenuItem::with_id(app, id, label, true, None::<&str>);
 
     let capture = item("capture", "Capture")?;
+    let copy_screen = item("screen", "Copy screen")?;
     let change_hotkey = item("hotkey", "Change hotkey…")?;
     let quit = item("quit", "Quit")?;
     let start_at_login = CheckMenuItem::with_id(
@@ -29,13 +30,22 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         None::<&str>,
     )?;
 
-    let menu =
-        Menu::with_items(app, &[&capture, &change_hotkey, &start_at_login, &quit])?;
+    let menu = Menu::with_items(
+        app,
+        &[
+            &capture,
+            &copy_screen,
+            &change_hotkey,
+            &start_at_login,
+            &quit,
+        ],
+    )?;
     TrayIconBuilder::with_id("tray")
         .icon(tray_icon()?)
         .menu(&menu)
         .on_menu_event(move |app, event| match event.id.as_ref() {
             "capture" => capture::trigger(app),
+            "screen" => capture::copy_screen(app),
             "hotkey" => open_settings(app),
             "autostart" => {
                 let _ = start_at_login.set_checked(autostart::toggle(app));

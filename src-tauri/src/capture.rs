@@ -7,11 +7,12 @@ use image::{
     ExtendedColorType, ImageEncoder, RgbaImage,
     codecs::png::{CompressionType, FilterType, PngEncoder},
 };
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, image::Image};
+use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use crate::{
-    dialog::{show_error, to_message},
-    output::OutputLock,
+    dialog::{notify, show_error, to_message},
+    output::{COPIED_TITLE, OutputLock, save_to_pictures},
     overlay,
 };
 
@@ -69,6 +70,53 @@ pub fn trigger(app: &AppHandle) {
 
     let app = app.clone();
     std::thread::spawn(move || capture_and_open(app));
+}
+
+/// Copies the primary monitor straight to the clipboard and saves it to Pictures, no overlay.
+pub fn copy_screen(app: &AppHandle) {
+    let output = app.state::<OutputLock>();
+    let Some(_lock) = output.try_lock() else {
+        return;
+    };
+    if !app.state::<CaptureGuard>().try_begin() {
+        return;
+    }
+
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let result = capture_primary().and_then(|image| {
+            // a failed save still leaves the copy, so it's reported in the notification
+            let saved = save_to_pictures(&app, &image);
+            let (width, height) = image.dimensions();
+            app.clipboard()
+                .write_image(&Image::new_owned(image.into_raw(), width, height))
+                .map_err(|error| format!("Copy failed: {error}"))?;
+            Ok(saved)
+        });
+        app.state::<CaptureGuard>().end();
+
+        match result {
+            Ok(Ok(path)) => {
+                notify(&app, COPIED_TITLE, &format!("Saved to {}", path.display()))
+            }
+            Ok(Err(message)) => notify(&app, COPIED_TITLE, &message),
+            Err(message) => show_error(&app, &message),
+        }
+    });
+}
+
+// ponytail: primary monitor only; capture the one under the cursor if multi-monitor users ask
+fn capture_primary() -> Result<RgbaImage, String> {
+    ensure_permission()?;
+
+    let monitors = xcap::Monitor::all().map_err(to_message)?;
+    let monitor = monitors
+        .iter()
+        .find(|monitor| monitor.is_primary().unwrap_or(false))
+        .or(monitors.first())
+        .ok_or(NO_MONITORS_MESSAGE)?;
+
+    monitor.capture_image().map_err(to_message)
 }
 
 fn capture_and_open(app: AppHandle) {

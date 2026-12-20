@@ -66,6 +66,7 @@ const COMMAND_SHORTCUTS: Record<string, () => unknown> = {
   [SHORTCUT_CODES.copy]: copy,
   [SHORTCUT_CODES.save]: save,
   [SHORTCUT_CODES.undo]: () => editor.undo(),
+  [SHORTCUT_CODES.selectAll]: () => editor.selectAll(),
 };
 
 function shortcutFor(event: KeyboardEvent): (() => unknown) | undefined {

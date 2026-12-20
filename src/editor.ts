@@ -91,6 +91,12 @@ export class Editor {
     return this.drag !== null;
   }
 
+  /** Selects the whole screen; existing shapes stay inside it. */
+  selectAll() {
+    this.selection = this.bounds;
+    this.render();
+  }
+
   undo() {
     this.shapes.pop();
     this.render();

@@ -120,14 +120,30 @@ pub fn serve_shot(app: &AppHandle, request: &Request<Vec<u8>>) -> Response<Vec<u
     let index: Option<usize> = request.uri().path().trim_start_matches('/').parse().ok();
     let png = index.and_then(|index| app.state::<Shots>().png(index));
 
-    // CORS so the page can draw the image on a canvas and still export it (not tainted)
-    let response = Response::builder().header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+    // CORS so the overlay can draw the image on a canvas and still export it (not tainted);
+    // only Snapit's own pages get it
+    let origin = request
+        .headers()
+        .get(header::ORIGIN)
+        .and_then(|origin| origin.to_str().ok())
+        .filter(|origin| is_own_origin(origin))
+        .unwrap_or("null");
+    let response = Response::builder()
+        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin)
+        .header(header::VARY, "Origin");
 
     match png {
         Some(png) => response.header(header::CONTENT_TYPE, "image/png").body(png),
         None => response.status(StatusCode::NOT_FOUND).body(Vec::new()),
     }
     .expect("static response parts are valid")
+}
+
+/// The bundled frontend (tauri://localhost, http://tauri.localhost on Windows),
+/// plus the Vite dev server in debug builds.
+fn is_own_origin(origin: &str) -> bool {
+    matches!(origin, "tauri://localhost" | "http://tauri.localhost")
+        || (cfg!(debug_assertions) && origin == "http://localhost:1420")
 }
 
 #[cfg(target_os = "macos")]
@@ -147,5 +163,16 @@ mod mac {
                     | NSWindowCollectionBehavior::FullScreenAuxiliary,
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn shot_cors_only_for_own_pages() {
+        assert!(super::is_own_origin("tauri://localhost"));
+        assert!(super::is_own_origin("http://tauri.localhost"));
+        assert!(!super::is_own_origin("null"));
+        assert!(!super::is_own_origin("https://example.com"));
     }
 }

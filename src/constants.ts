@@ -98,6 +98,11 @@ export const ACTION_ICON = {
 } as const;
 
 /** Matched on KeyboardEvent.code so any keyboard layout works; used with ⌘/Ctrl. */
-export const SHORTCUT_CODES = { copy: "KeyC", save: "KeyS", undo: "KeyZ" } as const;
+export const SHORTCUT_CODES = {
+  copy: "KeyC",
+  save: "KeyS",
+  undo: "KeyZ",
+  selectAll: "KeyA",
+} as const;
 
 export const NOTICE_DURATION_MS = 4000;
