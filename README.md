@@ -4,6 +4,8 @@ A free, open-source screenshot tool for macOS and Linux. Press one key, the scre
 
 ![Snapit selection with a red box, an arrow, a note and a highlight](docs/public/images/draw.png)
 
+**[⬇ Download Snapit](https://github.com/ngtrthvu3007/snapit/releases)** · [What's new](https://ngtrthvu3007.github.io/snapit/docs/changelog)
+
 **Website and docs:** [ngtrthvu3007.github.io/snapit](https://ngtrthvu3007.github.io/snapit/) · [Hướng dẫn tiếng Việt](https://ngtrthvu3007.github.io/snapit/docs/vi/)
 
 ## Install
