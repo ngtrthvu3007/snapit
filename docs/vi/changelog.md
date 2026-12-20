@@ -10,6 +10,7 @@ Mọi phiên bản đều tải được ở [trang Releases](https://github.com
 
 - Trên Wayland, nếu câu hỏi "cho phép chụp màn hình không?" không được trả lời, sau 30 giây Snapit sẽ thôi đợi và báo cho bạn biết. Trước đây Snapit cứ đợi mãi, bấm phím chụp bao nhiêu lần cũng không ăn cho tới khi mở lại app.
 - Nếu Snapit đang chạy mà bị đứng, mở Snapit lần nữa (hay bấm phím chụp trên Wayland) giờ sẽ tự thôi sau 20 giây, thay vì mỗi lần bấm lại để thêm một process bị kẹt.
+- Snapit có icon riêng (hình vòng tròn giống trên trang web) ở thanh menu, danh sách app và Dock, thay cho icon tạm trước đây.
 - Trên Linux, Snapit giờ nằm chung nhóm với các app tiện ích khác (Utilities / Accessories) trong menu ứng dụng, dễ tìm hơn.
 
 ## 1.0.1-beta.2 · 20/12/2026

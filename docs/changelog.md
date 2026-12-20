@@ -10,6 +10,7 @@ You can download every version from the [Releases page](https://github.com/ngtrt
 
 - On Wayland, if the "allow screenshots?" question goes unanswered, Snapit now stops waiting after 30 seconds and tells you, instead of ignoring the capture key until you restart it.
 - If Snapit is already running but frozen, opening it again (or pressing the capture key on Wayland) now gives up after 20 seconds instead of leaving a stuck process behind each time.
+- A proper Snapit icon (the ring from the website) in the menu bar, the app list and the Dock, instead of the placeholder.
 - On Linux, Snapit now sits with the other tools (Utilities / Accessories) in your app menu.
 
 ## 1.0.1-beta.2 · December 20, 2026
