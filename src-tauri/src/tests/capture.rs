@@ -1,4 +1,6 @@
-use crate::capture::{CaptureGuard, Shot, require_monitors};
+use std::time::Duration;
+
+use crate::capture::{CaptureGuard, Shot, TIMEOUT_MESSAGE, require_monitors, within};
 
 #[test]
 fn guard_rejects_second_capture_until_end() {
@@ -21,4 +23,16 @@ fn no_monitors_is_an_error() {
         png: Vec::new(),
     }];
     assert_eq!(require_monitors(one_monitor).unwrap().len(), 1);
+}
+
+#[test]
+fn stuck_capture_times_out() {
+    let quick = within(Duration::from_secs(5), || Ok(1));
+    assert_eq!(quick, Ok(1));
+
+    let stuck = within(Duration::from_millis(50), || {
+        std::thread::sleep(Duration::from_secs(2));
+        Ok(())
+    });
+    assert_eq!(stuck, Err(TIMEOUT_MESSAGE.to_string()));
 }

@@ -10,9 +10,22 @@ Một vài mục bên dưới chỉ dành cho máy Linux dùng **Wayland**, lo�
 
 Trước tiên xem biểu tượng Snapit có trên thanh menu (hay thanh trên cùng) không. Không thấy thì nghĩa là Snapit đang tắt, bạn mở lại là được. Nếu dùng Wayland thì kiểm tra lại phím tắt trong mục **Custom Shortcuts** (xem phần [Cài đặt](./install.md#setting-the-capture-key-on-wayland)).
 
+## Snapit bị đứng, bấm gì cũng không ăn {#snapit-stopped-responding}
+
+Biểu tượng vẫn còn đó, nhưng bấm phím chụp hay bấm vào menu đều không có gì xảy ra. Bạn tắt hẳn Snapit rồi mở lại. Mở terminal và chạy:
+
+```sh
+pkill -9 snapit
+snapit &
+```
+
+Trên Mac thì mở **Activity Monitor**, tìm **Snapit**, bấm nút **✕** rồi chọn **Force Quit**, sau đó mở lại Snapit.
+
+Mẹo cho ai đang chạy bản dev: muốn dừng `npm run tauri dev` thì bấm <kbd>Ctrl</kbd> <kbd>C</kbd>, đừng bấm <kbd>Ctrl</kbd> <kbd>Z</kbd>. <kbd>Ctrl</kbd> <kbd>Z</kbd> chỉ tạm dừng chứ không tắt, mà một Snapit đang bị tạm dừng sẽ làm mọi Snapit khác phải đứng chờ theo.
+
 ## Dùng Wayland, lần chụp đầu tiên không hiện gì {#on-wayland-the-first-capture-never-shows-up}
 
-Lần đầu tiên, GNOME sẽ hỏi bạn có cho Snapit chụp màn hình không, và Snapit phải đợi bạn trả lời mới chụp được. Hộp thoại này hay bị khuất sau cửa sổ khác hoặc nằm ở màn hình làm việc khác, bạn tìm thử rồi bấm cho phép. Tìm hoài không thấy thì tắt Snapit (từ biểu tượng trên cùng) rồi mở lại.
+Lần đầu tiên, GNOME sẽ hỏi bạn có cho Snapit chụp màn hình không, và Snapit phải đợi bạn trả lời mới chụp được. Hộp thoại này hay bị khuất sau cửa sổ khác hoặc nằm ở màn hình làm việc khác, bạn tìm thử rồi bấm cho phép. Nếu 30 giây mà chưa ai trả lời thì Snapit sẽ thôi đợi và báo cho bạn biết, lúc đó bạn bấm phím chụp lại là được. Vẫn không ăn thua thì tắt Snapit (từ biểu tượng trên cùng) rồi mở lại.
 
 ## Copy xong mà không thấy thông báo {#no-notification-after-copying}
 

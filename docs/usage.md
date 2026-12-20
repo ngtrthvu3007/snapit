@@ -8,7 +8,10 @@ import { withBase } from "vitepress";
 
 # How to use
 
-<video :src="withBase('/images/demo.webm')" :poster="withBase('/images/demo-poster.webp')" autoplay muted loop playsinline style="width:100%;border-radius:8px"></video>
+<video :poster="withBase('/images/demo-poster.webp')" autoplay muted loop playsinline style="width:100%;border-radius:8px">
+  <source :src="withBase('/images/demo.mp4')" type="video/mp4" />
+  <source :src="withBase('/images/demo.webm')" type="video/webm" />
+</video>
 
 ## Capture
 

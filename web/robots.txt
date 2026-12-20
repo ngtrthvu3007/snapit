@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ngtrthvu3007.github.io/snapit/sitemap.xml
+  
