@@ -20,9 +20,19 @@ use tauri_plugin_autostart::MacosLauncher;
 
 /// `snapit --capture` starts a capture (in the running instance, if any).
 const CAPTURE_FLAG: &str = "--capture";
+/// `snapit --capture-screen` copies the whole screen without an overlay.
+const CAPTURE_SCREEN_FLAG: &str = "--capture-screen";
 
-fn wants_capture(arguments: &[String]) -> bool {
-    arguments.iter().any(|argument| argument == CAPTURE_FLAG)
+fn has_flag(arguments: &[String], flag: &str) -> bool {
+    arguments.iter().any(|argument| argument == flag)
+}
+
+fn run_flags(app: &AppHandle, arguments: &[String]) {
+    if has_flag(arguments, CAPTURE_FLAG) {
+        capture::trigger(app);
+    } else if has_flag(arguments, CAPTURE_SCREEN_FLAG) {
+        capture::copy_screen(app);
+    }
 }
 
 /// A broken config is reported and replaced by defaults, without touching the file or autostart.
@@ -54,6 +64,7 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(on_second_instance))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             None,
@@ -95,9 +106,7 @@ fn setup(app: &AppHandle) -> tauri::Result<()> {
     load_config(app)?;
     tray::build(app)?;
 
-    if wants_capture(&std::env::args().collect::<Vec<_>>()) {
-        capture::trigger(app);
-    }
+    run_flags(app, &std::env::args().collect::<Vec<_>>());
 
     Ok(())
 }
@@ -107,9 +116,13 @@ fn on_second_instance(
     arguments: Vec<String>,
     _working_directory: String,
 ) {
-    if wants_capture(&arguments) {
-        capture::trigger(app);
+    // Any local program can write to the macOS single-instance socket; don't let it
+    // take silent screenshots with Snapit's Screen Recording permission. Mac users have the tray item.
+    #[cfg(target_os = "macos")]
+    if has_flag(&arguments, CAPTURE_SCREEN_FLAG) {
+        return;
     }
+    run_flags(app, &arguments);
 }
 
 fn on_window_event(window: &tauri::Window, event: &WindowEvent) {

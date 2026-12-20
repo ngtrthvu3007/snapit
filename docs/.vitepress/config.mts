@@ -15,9 +15,10 @@ export default defineConfig({
   lang: "en-US",
   head: [["link", { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" }]],
   base: DOCS_BASE,
-  appearance: "force-dark", // always dark, no light/dark toggle
 
   themeConfig: {
+    // read by theme/BackHome.vue: the "Back to Snapit home" link above the sidebar
+    home: SITE_ROOT,
     // "Snapit" at the top left goes back to the landing page
     logoLink: { link: SITE_ROOT, target: "_self" },
     nav: [
@@ -25,7 +26,8 @@ export default defineConfig({
       ...(SITE_URL ? [{ text: "Home", link: SITE_URL, target: "_self" }] : []),
       { text: "Install", link: "/install" },
       { text: "How to use", link: "/usage" },
-      ...(REPO_URL ? [{ text: "Download", link: `${REPO_URL}/releases/latest` }] : []),
+      // not /releases/latest: GitHub leaves pre-releases (betas) out of "latest"
+      ...(REPO_URL ? [{ text: "Download", link: `${REPO_URL}/releases` }] : []),
     ],
     sidebar: [
       {
@@ -37,11 +39,25 @@ export default defineConfig({
         ],
       },
       {
+        text: "About",
+        items: [
+          { text: "Changelog", link: "/changelog" },
+          { text: "Privacy", link: "/privacy" },
+          { text: "What Snapit does on your computer", link: "/your-computer" },
+          { text: "Security", link: "/security" },
+        ],
+      },
+      {
         text: "Working on the code",
         items: [{ text: "Technical notes", link: "/technical" }],
       },
     ],
     socialLinks: REPO_URL ? [{ icon: "github", link: REPO_URL }] : [],
+    issues: REPO_URL ? `${REPO_URL}/issues/new/choose` : undefined,
+    footer: {
+      message: "Released under the MIT Licence.",
+      copyright: "© 2026 ngtrthvu",
+    },
     search: { provider: "local" },
     outline: { level: [2, 3] },
   },

@@ -19,6 +19,8 @@ hotkey / tray → Capture / `snapit --capture`
   → Rust closes the overlays and releases the capture
 ```
 
+`snapit --capture-screen` and tray → **Copy screen** skip the overlay: Rust captures the primary monitor, saves it to the Pictures folder and writes it to the clipboard directly. Both copy paths end with a desktop notification. On macOS a second launch with `--capture-screen` is ignored: any local program can reach the single-instance socket, and it must not get silent screenshots through Snapit's Screen Recording permission. The `shot://` protocol only answers CORS for Snapit's own pages.
+
 **Why freeze first, then select**, instead of a transparent layer over the live screen: transparent windows are fragile on Linux, and Wayland only allows capture through the portal. Capturing once and showing a still image behaves the same everywhere.
 
 ## Code layout
@@ -139,7 +141,7 @@ npm version 1.2.3          # updates package.json and tags v1.2.3
 git push --follow-tags     # pushes the commit and the tag
 ```
 
-GitHub Actions (`.github/workflows/release.yml`) runs the TypeScript and Rust tests, then builds a universal `.dmg`, a `.deb` and an `.AppImage` into a draft release. Download them, install, and go through capture, draw, copy, save and capture again on macOS and Linux before clicking **Publish release**.
+GitHub Actions (`.github/workflows/release.yml`) runs the TypeScript and Rust tests, then builds a universal `.dmg`, a `.deb` and an `.AppImage` into a draft release, then a `checksums` job adds `SHA256SUMS` for every asset. Download them, install, and go through capture, draw, copy, save and capture again on macOS and Linux before clicking **Publish release**.
 
 The Mac build is ad-hoc signed (`signingIdentity: "-"`): free, and it avoids the "app is damaged" error, but users still need "Open Anyway" the first time. Removing that step needs an Apple Developer ID.
 

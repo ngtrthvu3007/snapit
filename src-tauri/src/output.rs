@@ -15,13 +15,15 @@ use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_dialog::DialogExt;
 
 use crate::{
-    dialog::to_message,
+    dialog::{notify, to_message},
     overlay::{destroy_overlays, hide_overlays, show_overlays},
 };
 
 const PNG_EXTENSION: &str = "png";
 const FILENAME_FORMAT: &str = "Snapit_%Y-%m-%d_%H-%M-%S.png";
 const BAD_BODY_MESSAGE: &str = "expected PNG bytes";
+pub(crate) const COPIED_TITLE: &str = "Screenshot copied";
+const PASTE_HINT: &str = "Paste it anywhere.";
 
 /// Copy and Save both act on every overlay, so they share one lock.
 #[derive(Default)]
@@ -82,7 +84,23 @@ pub async fn copy_png(app: AppHandle, request: Request<'_>) -> Result<(), String
         .map_err(|error| format!("Copy failed: {error}"))?;
 
     destroy_overlays(&app);
+    notify(&app, COPIED_TITLE, PASTE_HINT);
     Ok(())
+}
+
+/// Quick snapshot: writes `Snapit_<time>.png` to the Pictures folder.
+pub(crate) fn save_to_pictures(
+    app: &AppHandle,
+    image: &image::RgbaImage,
+) -> Result<PathBuf, String> {
+    let directory = app.path().picture_dir().map_err(to_message)?;
+    std::fs::create_dir_all(&directory).map_err(|error| save_error(&directory, error))?;
+
+    let path = directory.join(default_filename(Local::now().naive_local()));
+    image
+        .save(&path)
+        .map_err(|error| format!("Could not save {}: {error}", path.display()))?;
+    Ok(path)
 }
 
 /// Hides the overlays so they don't cover the dialog, asks where to save, writes the file.

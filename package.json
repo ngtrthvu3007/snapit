@@ -2,7 +2,8 @@
   "name": "snapit",
   "private": true,
   "license": "MIT",
-  "version": "1.0.1-beta.1",
+  "author": "ngtrthvu",
+  "version": "1.0.1-beta.2",
   "type": "module",
   "config": {
     "repo": "https://github.com/ngtrthvu3007/snapit"
