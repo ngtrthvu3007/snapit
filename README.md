@@ -4,7 +4,7 @@ A free, open-source screenshot tool for macOS and Linux. Press one key, the scre
 
 ![Snapit selection with a red box, an arrow, a note and a highlight](docs/public/images/draw.png)
 
-**Website and docs:** [ngtrthvu3007.github.io/snapit](https://ngtrthvu3007.github.io/snapit/)
+**Website and docs:** [ngtrthvu3007.github.io/snapit](https://ngtrthvu3007.github.io/snapit/) · [Hướng dẫn tiếng Việt](https://ngtrthvu3007.github.io/snapit/docs/vi/)
 
 ## Install
 
@@ -20,7 +20,7 @@ First run:
 
 - **macOS:** the app is not signed yet. Open it once from **System Settings → Privacy & Security → Open Anyway**, then allow **Screen Recording** when asked.
 - **Linux (X11):** works right away.
-- **Linux (Wayland):** apps can't own global keys there. Bind a key to `snapit --capture` (and, if you like, another to `snapit --capture-screen`) in your desktop's keyboard settings. GNOME asks once for screenshot permission; allow it.
+- **Linux (Wayland):** Wayland is the newer Linux display system and Ubuntu's default ([what's that?](https://en.wikipedia.org/wiki/Wayland_(protocol))); apps can't own global keys there. Bind a key to `snapit --capture` (and, if you like, another to `snapit --capture-screen`) in your desktop's keyboard settings. GNOME asks once for screenshot permission; allow it.
 
 Each release has a `SHA256SUMS` file to check your download: `sha256sum -c SHA256SUMS --ignore-missing` (macOS: `shasum -a 256 -c …`).
 

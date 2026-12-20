@@ -1,3 +1,7 @@
+---
+description: "Snapit technical notes: Tauri 2 architecture, capture flow, the fragile parts, running, testing and releasing."
+---
+
 # Technical notes
 
 For anyone about to read or change the code. For using the app, see [How to use](./usage.md).

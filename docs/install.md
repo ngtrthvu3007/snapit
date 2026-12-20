@@ -1,20 +1,24 @@
+---
+description: "Download and install Snapit on macOS, Ubuntu, Debian or any Linux, allow screen recording, set a capture key on Wayland and check your download."
+---
+
 # Install
 
 ## Download
 
-Open the **Releases** page (the **Download** button in the top bar) and download one file under **Assets**:
+Go to the **Releases** page (the **Download** button at the top). Under **Assets**, pick the one file that fits your computer:
 
-| Machine                                    | File                       |
-| ------------------------------------------ | -------------------------- |
-| Mac with Apple chip or Intel, macOS 13+    | `Snapit_…_universal.dmg`   |
-| Ubuntu, Debian                             | `Snapit_…_amd64.deb`       |
-| Any other Linux                            | `Snapit_…_amd64.AppImage`  |
+| Your computer                       | Download this             |
+| ----------------------------------- | ------------------------- |
+| Mac (Apple chip or Intel), macOS 13+ | `Snapit_…_universal.dmg`  |
+| Ubuntu or Debian                    | `Snapit_…_amd64.deb`      |
+| Any other Linux                     | `Snapit_…_amd64.AppImage` |
 
-Nothing else to install, no need to clone the code.
+That's all you need.
 
 ### Check the download (optional)
 
-Each release also has a `SHA256SUMS` file. Download it into the same folder as your file, open a terminal there and run:
+Want to be sure the file is the real one and not broken? Download `SHA256SUMS` from the same page into the same folder. Open a terminal in that folder and run:
 
 ::: code-group
 
@@ -28,29 +32,31 @@ sha256sum -c SHA256SUMS --ignore-missing
 
 :::
 
-`OK` after your file's name means it is exactly what GitHub built. Anything else: delete the file and download it again from the Releases page.
+If you see `OK` next to your file, you're good. If not, delete it and download it again.
 
 ## macOS
 
 1. Open the `.dmg` and drag Snapit into **Applications**.
-2. The first time you open it, macOS blocks it because Apple hasn't signed it. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
-3. Press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>2</kbd>. macOS asks for **Screen Recording** permission: turn Snapit on under **Privacy & Security → Screen Recording**, then quit Snapit (menu bar icon → **Quit**) and open it again.
+2. Open Snapit. The first time, macOS blocks it because Apple hasn't checked it yet. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+3. Press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>2</kbd>. macOS asks if Snapit can record the screen. Turn Snapit on under **Privacy & Security → Screen Recording**. Then quit Snapit (menu bar icon → **Quit**) and open it again.
 
-Snapit now lives in the menu bar and starts when you log in.
+Done. Snapit sits in the menu bar and starts by itself when you log in.
 
-::: tip Installed a new version over the old one?
-macOS sometimes forgets the screen permission when the app is replaced. If captures stop working, go to **Screen Recording**, remove Snapit with the **−** button, add it again and reopen the app.
+::: tip Updated Snapit and now it can't capture?
+macOS sometimes forgets the permission after an update. Go to **Screen Recording**, remove Snapit with the **−** button, add it back and open Snapit again.
 :::
 
 ## Ubuntu / Debian
+
+Double-click the `.deb` file, or run:
 
 ```sh
 sudo apt install ./Snapit_*_amd64.deb
 ```
 
-Or double-click the `.deb`.
-
 ## Other Linux (AppImage)
+
+Make the file runnable, then open it:
 
 ```sh
 chmod +x Snapit_*_amd64.AppImage
@@ -59,48 +65,54 @@ chmod +x Snapit_*_amd64.AppImage
 
 ## Setting the capture key on Wayland
 
-Ubuntu runs Wayland by default, and Wayland doesn't let apps own global shortcuts. Instead, you tell your desktop to run a Snapit command when you press a key. Do it once:
+On Wayland (the default on Ubuntu, explained just below), apps aren't allowed to grab a key for themselves. So you set the key in your desktop's settings and tell it to run Snapit. You only do this once.
+
+::: info What's Wayland?
+On Linux, the part that draws your windows on screen comes in two kinds: the older **X11** and the newer **Wayland**. Ubuntu, Fedora and Debian use Wayland by default. For safety, Wayland doesn't let an app listen to your keyboard all the time, which is why Snapit can't set its own capture key there. You don't need to change anything, just follow the steps below.
+
+Want to know more? [Wayland on Wikipedia](https://en.wikipedia.org/wiki/Wayland_(protocol)) · [the Wayland project](https://wayland.freedesktop.org/)
+:::
+
+Not sure which one you have? Run `echo $XDG_SESSION_TYPE` in a terminal. If it says `wayland`, follow this part. If it says `x11`, skip it: <kbd>PrintScreen</kbd> already works.
 
 ### GNOME (Ubuntu, Fedora, Debian)
 
 1. Open **Settings → Keyboard → View and Customize Shortcuts**.
-2. If you want <kbd>Print</kbd>: open **Screenshots** and clear GNOME's own binding for it first.
+2. Want to use <kbd>Print</kbd>? Open **Screenshots** first and remove GNOME's own shortcut for it.
 3. Open **Custom Shortcuts**, click **+** and fill in:
 
-   | Field    | Example                                          |
-   | -------- | ------------------------------------------------ |
-   | Name     | `Snapit`                                         |
-   | Command  | `snapit --capture`                               |
+   | Field    | What to type                                                       |
+   | -------- | ------------------------------------------------------------------ |
+   | Name     | `Snapit`                                                           |
+   | Command  | `snapit --capture`                                                 |
    | Shortcut | <kbd>Print</kbd>, or <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> |
 
-4. Press the key. GNOME asks once whether Snapit may take screenshots: allow it.
+4. Press your key. The first time, GNOME asks if Snapit may take screenshots. Click allow.
 
 ### KDE Plasma
 
-**System Settings → Keyboard → Shortcuts → Add New → Command or Script…**, enter `snapit --capture`, then click the shortcut button and press your key.
+Go to **System Settings → Keyboard → Shortcuts → Add New → Command or Script…**. Type `snapit --capture`, click the shortcut button and press your key.
 
 ### Using the AppImage
 
-The command is the full path to the file. For example, if it's in `~/Applications`:
+Use the full path to the file as the command. For example, if it's in `~/Applications`:
 
 ```sh
 /home/you/Applications/Snapit_1.0.1_amd64.AppImage --capture
 ```
 
-Use your own user name and file name. Find the path by dragging the file into a terminal.
+Change `you` and the file name to yours. Tip: drag the file into a terminal to get its full path.
 
 ### A second key for the whole screen
 
-Add one more shortcut the same way, with the command `snapit --capture-screen` and a key such as <kbd>Shift</kbd> <kbd>Print</kbd>. It copies the whole main screen and saves it to Pictures, no selecting.
+Add one more shortcut the same way. Use the command `snapit --capture-screen` and a key like <kbd>Shift</kbd> <kbd>Print</kbd>. It copies your whole main screen and saves it to Pictures, without selecting anything.
 
 ### Check it works
 
-With Snapit running, type the command in a terminal:
+With Snapit open, type this in a terminal:
 
 ```sh
 snapit --capture
 ```
 
-If the screen freezes, the command is right and only the shortcut needs fixing. Until the key is set, you can always capture from the Snapit icon in the top bar → **Capture**.
-
-On X11 you can skip this: <kbd>PrintScreen</kbd> works out of the box. Not sure which one you're on? Run `echo $XDG_SESSION_TYPE` in a terminal.
+If the screen freezes, the command is fine and only the shortcut needs fixing. Until then, you can always click the Snapit icon in the top bar → **Capture**.
