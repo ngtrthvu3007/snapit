@@ -6,7 +6,7 @@ description: "What changed in each Snapit version, with links to the downloads."
 
 You can download every version from the [Releases page](https://github.com/ngtrthvu3007/snapit/releases). Want to hear about new versions? Add the [releases feed](https://github.com/ngtrthvu3007/snapit/releases.atom) to your RSS reader.
 
-## Next version
+## 1.0.1-beta.3 · December 20, 2026
 
 - On Wayland, if the "allow screenshots?" question goes unanswered, Snapit now stops waiting after 30 seconds and tells you, instead of ignoring the capture key until you restart it.
 - If Snapit is already running but frozen, opening it again (or pressing the capture key on Wayland) now gives up after 20 seconds instead of leaving a stuck process behind each time.

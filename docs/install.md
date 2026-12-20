@@ -37,7 +37,7 @@ If you see `OK` next to your file, you're good. If not, delete it and download i
 Already use the [GitHub CLI](https://cli.github.com/)? It can also check that the file is the one GitHub published for that version:
 
 ```sh
-gh release verify-asset v1.0.1-beta.2 ./Snapit_1.0.1-beta.2_amd64.deb -R ngtrthvu3007/snapit
+gh release verify-asset v1.0.1-beta.3 ./Snapit_1.0.1-beta.3_amd64.deb -R ngtrthvu3007/snapit
 ```
 
 Change the version and file name to the ones you downloaded.

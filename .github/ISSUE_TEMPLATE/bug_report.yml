@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: Snapit version
-      description: From the release you installed, e.g. 1.0.1-beta.2.
+      description: From the release you installed, e.g. 1.0.1-beta.3.
     validations:
       required: true
   - type: dropdown
