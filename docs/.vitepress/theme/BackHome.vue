@@ -5,7 +5,9 @@ const { theme } = useData();
 </script>
 
 <template>
-  <a class="back-home" :href="theme.home" target="_self">← Back to Snapit home</a>
+  <a class="back-home" :href="theme.home" target="_self">{{
+    theme.backHomeText ?? "← Back to Snapit home"
+  }}</a>
 </template>
 
 <style scoped>

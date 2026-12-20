@@ -1,15 +1,19 @@
+---
+description: "Snapit never connects to the internet. What the app and this website store, and what they send."
+---
+
 # Privacy
 
 ## The app
 
-Snapit never connects to the internet. It has no account, no analytics and no update check.
+Snapit never goes online. No account, no tracking, no update checks.
 
-- Captures stay in memory until you copy, save or cancel.
-- **Copy** puts the image on your clipboard. **Save** and **Copy screen** write a PNG to the folder you pick or to Pictures.
-- Besides your saved screenshots, Snapit keeps two small files: its settings (your capture key) and the Start at login entry.
+- Your capture stays in memory until you copy, save or cancel.
+- **Copy** puts the picture on your clipboard. **Save** and **Copy screen** save a picture file, in the folder you pick or in Pictures.
+- Apart from your pictures, Snapit keeps only two small files: its settings (your capture key) and the one that starts it when you log in.
 
-Every file and permission is listed, with how to change or remove it, in [What Snapit does on your computer](./your-computer.md). How Snapit protects you is in [Security](./security.md). You can check all of this in the [source code](https://github.com/ngtrthvu3007/snapit).
+See every file and permission, and how to change or remove each one, in [What Snapit does on your computer](./your-computer.md). How Snapit keeps you safe is in [Security](./security.md). You can check all of it in the [source code](https://github.com/ngtrthvu3007/snapit).
 
 ## This website
 
-The website and these docs are static pages hosted on GitHub Pages, which keeps standard server logs. The pages load the Geist font from Google Fonts. There are no cookies and no analytics.
+This website is a set of plain pages hosted on GitHub Pages. GitHub keeps normal server logs. The pages load the Geist font from Google Fonts. No cookies, no tracking.

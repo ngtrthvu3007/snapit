@@ -1,3 +1,7 @@
+---
+description: "How to use Snapit: select an area, draw arrows, boxes, text and highlights, copy or save a PNG, copy the whole screen and change the capture key."
+---
+
 <script setup>
 import { withBase } from "vitepress";
 </script>
@@ -8,88 +12,90 @@ import { withBase } from "vitepress";
 
 ## Capture
 
-1. Press the capture key: <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>2</kbd> on a Mac, <kbd>PrintScreen</kbd> on Linux, or the key you set. **Capture** in the menu bar icon works too.
-2. The screen freezes and dims. Drag to select an area. Drag an edge or corner to resize it, drag inside to move it. The label above shows the size of the image you'll get, in real pixels.
+1. Press the capture key: <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>2</kbd> on a Mac, <kbd>PrintScreen</kbd> on Linux, or the key you picked. You can also click the Snapit icon → **Capture**.
+2. The screen freezes and goes a bit dark. Drag over the part you want. Pull an edge or a corner to make it bigger or smaller, or drag inside to move it. The small label on top shows how big your picture will be.
 
    ![A fresh selection: the rest of the screen dimmed, a dashed border, the size label and the toolbar below](/images/select.png)
 
-3. Pick a tool in the toolbar and draw inside the selection.
+3. Pick a tool from the bar under your selection and draw on it.
 
    ![A red box around a lighthouse, an arrow, a note and 06:30 highlighted in yellow](/images/draw.png)
 
-4. <kbd>⌘</kbd> <kbd>C</kbd> copies it so you can paste it anywhere (a notification confirms it), <kbd>⌘</kbd> <kbd>S</kbd> saves a PNG.
+4. Press <kbd>⌘</kbd> <kbd>C</kbd> to copy it, then paste it anywhere. A small message pops up to say it's copied. Press <kbd>⌘</kbd> <kbd>S</kbd> to save it as a picture file instead.
 
-With several screens, each screen gets its own frozen layer; select on whichever one you like.
+Got more than one screen? Each one freezes. Select on whichever you like.
 
 ## Examples
 
-**Point at a bug in a chat**
+**Show someone a bug in a chat**
 
 1. Press the capture key.
 2. Drag over the broken part.
-3. Pick the rectangle and draw a box around it, then the arrow, then **T** and type what's wrong.
-4. <kbd>Ctrl</kbd> <kbd>C</kbd> (<kbd>⌘</kbd> <kbd>C</kbd> on a Mac), switch to the chat and paste with <kbd>Ctrl</kbd> <kbd>V</kbd>.
+3. Draw a box around it, add an arrow, then pick **T** and type what's wrong.
+4. Press <kbd>Ctrl</kbd> <kbd>C</kbd> (<kbd>⌘</kbd> <kbd>C</kbd> on a Mac). Go to the chat and paste with <kbd>Ctrl</kbd> <kbd>V</kbd>.
 
 **Send your whole screen**
 
-Press the capture key, then <kbd>Ctrl</kbd> <kbd>A</kbd> and <kbd>Ctrl</kbd> <kbd>C</kbd>. Faster still, without drawing: **Copy screen** in the menu bar icon.
+Press the capture key, then <kbd>Ctrl</kbd> <kbd>A</kbd>, then <kbd>Ctrl</kbd> <kbd>C</kbd>. Even quicker, if you don't need to draw: click the Snapit icon → **Copy screen**.
 
 **Keep a picture as a file**
 
-Press the capture key, select, then <kbd>Ctrl</kbd> <kbd>S</kbd>. The save dialog opens in Pictures with a name like `Snapit_2026-12-20_09-05-07.png`; type a new name such as `invoice` and Snapit saves `invoice.png`.
+Press the capture key, select, then <kbd>Ctrl</kbd> <kbd>S</kbd>. The save window opens in Pictures with a name like `Snapit_2026-12-20_09-05-07.png`. Type your own name, like `invoice`, and you get `invoice.png`.
 
 ## Copy the whole screen in one go
 
-**Copy screen** in the menu bar icon copies the main screen straight to the clipboard and saves it as `Snapit_<date>_<time>.png` in your Pictures folder, no selection needed. A notification tells you it's done and where the file went. With several screens it takes the main one. On Linux, to do it with a key, bind one to `snapit --capture-screen` in your system's keyboard settings (on Wayland, the same way as [the capture key](./install.md#setting-the-capture-key-on-wayland)).
+Click the Snapit icon → **Copy screen**. Your main screen is copied right away, no selecting. Snapit also saves it in Pictures as `Snapit_<date>_<time>.png`, and a message tells you where. If you have several screens, it takes the main one.
+
+On Linux you can put this on a key too: make a shortcut that runs `snapit --capture-screen` (on Wayland, the same way as [the capture key](./install.md#setting-the-capture-key-on-wayland)).
 
 ## Toolbar
 
 ![The Snapit toolbar](/images/toolbar.png)
 
-From left to right: pen, line, arrow, rectangle, highlighter, text · 8 colors and a custom color picker · undo, copy, save, close.
+From left to right: pen, line, arrow, box, highlighter, text. Then 8 colours and a button to pick your own. Then undo, copy, save and close.
 
-Click the selected tool again to turn it off; dragging inside the selection then moves it.
+Click a tool again to put it down. Then dragging inside the selection moves it again.
 
-**Text:** pick **T** and click where you want to type. <kbd>Enter</kbd> commits, <kbd>Shift</kbd> <kbd>Enter</kbd> adds a line, <kbd>Esc</kbd> discards. Clicking **Copy** in the toolbar while typing commits the text first, then copies.
+**Text:** pick **T** and click where you want to write. <kbd>Enter</kbd> finishes, <kbd>Shift</kbd> <kbd>Enter</kbd> starts a new line, <kbd>Esc</kbd> throws it away. If you click **Copy** while typing, your text is kept and copied too.
 
 ## Shortcuts
 
-| Action                      | macOS                     | Linux                        |
-| --------------------------- | ------------------------- | ---------------------------- |
-| Select the whole screen | <kbd>⌘</kbd> <kbd>A</kbd> | <kbd>Ctrl</kbd> <kbd>A</kbd> |
-| Copy to clipboard and close | <kbd>⌘</kbd> <kbd>C</kbd> | <kbd>Ctrl</kbd> <kbd>C</kbd> |
-| Save as PNG                 | <kbd>⌘</kbd> <kbd>S</kbd> | <kbd>Ctrl</kbd> <kbd>S</kbd> |
-| Undo the last shape         | <kbd>⌘</kbd> <kbd>Z</kbd> | <kbd>Ctrl</kbd> <kbd>Z</kbd> |
-| Cancel and close            | <kbd>Esc</kbd>            | <kbd>Esc</kbd>               |
+| To do this                    | Mac                       | Linux                        |
+| ----------------------------- | ------------------------- | ---------------------------- |
+| Select the whole screen       | <kbd>⌘</kbd> <kbd>A</kbd> | <kbd>Ctrl</kbd> <kbd>A</kbd> |
+| Copy and close                | <kbd>⌘</kbd> <kbd>C</kbd> | <kbd>Ctrl</kbd> <kbd>C</kbd> |
+| Save as a picture (PNG)       | <kbd>⌘</kbd> <kbd>S</kbd> | <kbd>Ctrl</kbd> <kbd>S</kbd> |
+| Undo the last thing you drew  | <kbd>⌘</kbd> <kbd>Z</kbd> | <kbd>Ctrl</kbd> <kbd>Z</kbd> |
+| Cancel                        | <kbd>Esc</kbd>            | <kbd>Esc</kbd>               |
 
-Shortcuts match the physical key, so they work with any keyboard layout.
+These keys work the same on any keyboard language.
 
 ## Saving
 
-- The save dialog opens in your **Pictures** folder with a name from the capture time, for example `Snapit_2026-11-18_09-05-07.png`.
-- Type a name without an extension, like `foo`, and Snapit saves `foo.png`. If `foo.png` already exists Snapit does **not** overwrite it; to replace it, select `foo.png` itself and confirm in the dialog.
-- **Cancel** takes you back to the capture with your drawing intact.
+- The save window opens in **Pictures** with a name from the time you captured, like `Snapit_2026-11-18_09-05-07.png`.
+- Type a name like `foo` and Snapit saves `foo.png`. If `foo.png` is already there, Snapit won't replace it. To replace it, click `foo.png` in the window and confirm.
+- **Cancel** takes you back to your capture. Nothing you drew is lost.
 
 ## Good to know
 
-- Once you've drawn something, clicking outside the selection does **not** clear it. To start over, press <kbd>Esc</kbd> and capture again.
-- Images come out at the screen's real resolution: on Retina, a 460 × 350 selection becomes a 920 × 700 image.
-- Pressing the capture key while a capture is open does nothing.
+- After you've drawn something, clicking outside the selection won't clear it. To start over, press <kbd>Esc</kbd> and capture again.
+- Pictures are as sharp as your screen. On a Retina Mac, a 460 × 350 selection gives a 920 × 700 picture.
+- Pressing the capture key while a capture is already open does nothing.
 
 ## Changing the capture key
 
-Menu bar icon → **Change hotkey…** → press the new combination → **Save**. It works right away, no restart needed.
+Click the Snapit icon → **Change hotkey…** → press the keys you want → **Save**. It works straight away.
 
-For example, to capture with <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd>: open **Change hotkey…**, click the box, hold <kbd>Ctrl</kbd> and <kbd>Shift</kbd>, press <kbd>S</kbd>, then **Save**.
+For example, to use <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd>: open **Change hotkey…**, click the box, hold <kbd>Ctrl</kbd> and <kbd>Shift</kbd>, press <kbd>S</kbd>, then **Save**.
 
 ![The Change hotkey window showing a newly pressed combination](/images/hotkey.png)
 
-- Letters, digits and Space need <kbd>⌘</kbd>/<kbd>Ctrl</kbd>/<kbd>Alt</kbd>/<kbd>Shift</kbd>. F1–F24, PrintScreen, Pause, ScrollLock and Insert work on their own.
-- If another app already owns the key, Snapit says so and keeps the old one.
-- On Wayland this window only explains how to set the key in your system settings, as described in [Install](./install.md#setting-the-capture-key-on-wayland).
+- Letters, numbers and Space need <kbd>⌘</kbd>, <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Shift</kbd> with them. F1–F24, PrintScreen, Pause, ScrollLock and Insert work alone.
+- If another app already uses that key, Snapit tells you and keeps your old one.
+- On Wayland, this window just explains how to set the key in your system settings. See [Install](./install.md#setting-the-capture-key-on-wayland).
 
 ## Start at login
 
-Snapit starts when you log in; this is turned on the first time it runs. Turn it off or back on from the menu bar icon → **Start at login**, and Snapit remembers your choice.
+Snapit opens by itself when you log in. To turn that off or on, click the Snapit icon → **Start at login**. Snapit remembers what you chose.
 
 <small>Lighthouse photo in the examples: Nick Diamantidis, Unsplash.</small>

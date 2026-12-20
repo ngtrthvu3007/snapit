@@ -1,34 +1,40 @@
+---
+description: "Fixes for Snapit: capture key does nothing, black screenshots, Wayland shortcuts, missing notifications, macOS permissions and more."
+---
+
 # Troubleshooting
+
+Some fixes below are only for **Wayland**, the newer screen system most Linux desktops use now. [Not sure what that is?](./install.md#setting-the-capture-key-on-wayland)
 
 ## Pressing the capture key does nothing
 
-Check that the Snapit icon is in the menu bar or top bar; if it isn't, open the app again. On Wayland, check the key under **Custom Shortcuts** (see [Install](./install.md#setting-the-capture-key-on-wayland)).
+Is the Snapit icon in your menu bar or top bar? If not, open Snapit again. On Wayland, check your key under **Custom Shortcuts** (see [Install](./install.md#setting-the-capture-key-on-wayland)).
 
 ## On Wayland, the first capture never shows up
 
-GNOME asks whether Snapit may take screenshots the first time. Until you answer, Snapit waits and ignores the key. Look for the prompt (it can open behind other windows or on another workspace) and allow it. If you can't find it, quit Snapit from the top bar icon and open it again.
+The first time, GNOME asks if Snapit may take screenshots. Snapit waits until you answer. The question can hide behind other windows or on another desktop, so look around and click allow. Can't find it? Quit Snapit from the top bar icon and open it again.
 
 ## No notification after copying
 
-Snapit shows a notification after every copy and quick snapshot. If you don't see one, your desktop is probably in **Do Not Disturb** mode, which keeps notifications in the list without showing them:
+Snapit shows a small message after every copy. If you don't see it, **Do Not Disturb** is probably on. The messages still arrive, they just don't pop up:
 
-- **GNOME:** click the clock in the top bar. Your notifications are listed there; switch **Do Not Disturb** off at the bottom to see them pop up again.
-- **KDE Plasma:** click the bell in the system tray and turn off **Do not disturb**.
-- **macOS:** turn off **Focus** in Control Center, and check that Snapit is allowed under **System Settings → Notifications**.
+- **GNOME:** click the clock at the top. Your messages are there. Turn off **Do Not Disturb** at the bottom.
+- **KDE Plasma:** click the bell in the corner and turn off **Do not disturb**.
+- **macOS:** turn off **Focus** in Control Center. Also check Snapit is allowed in **System Settings → Notifications**.
 
-The copy and the saved file work either way: paste to check, or look in Pictures.
+Copying and saving still work. Paste somewhere to check, or look in Pictures.
 
 ## It says Screen Recording permission is missing
 
-Go to **System Settings → Privacy & Security → Screen Recording**, turn Snapit on, then quit it (menu bar → **Quit**) and open it again.
+Go to **System Settings → Privacy & Security → Screen Recording** and turn Snapit on. Then quit Snapit (menu bar → **Quit**) and open it again.
 
 ## Captures stopped working after an update
 
-macOS often forgets the permission when the app is replaced. Under **Screen Recording**, remove Snapit with the **−** button, add it again and reopen the app.
+macOS often forgets the permission when you update an app. In **Screen Recording**, remove Snapit with the **−** button, add it back and open Snapit again.
 
 ## macOS says "Snapit is damaged"
 
-This shouldn't happen with a download from the Releases page. If it does, run this in Terminal and open the app again:
+This shouldn't happen if you downloaded from the Releases page. If it does, paste this in Terminal and open Snapit again:
 
 ```sh
 xattr -cr /Applications/Snapit.app
@@ -36,27 +42,27 @@ xattr -cr /Applications/Snapit.app
 
 ## Saving says the file "already exists"
 
-You typed a name without an extension (for example `foo`) and `foo.png` already exists. Snapit never overwrites a file without asking. Pick another name, or select `foo.png` itself in the dialog and confirm the replacement.
+You typed a name like `foo`, and `foo.png` is already there. Snapit never replaces a file without asking. Pick another name, or click `foo.png` in the window and confirm.
 
 ## On Wayland, keys do nothing after saving or capturing again
 
-Some Wayland sessions don't hand keyboard focus to the Save dialog or to the next capture. Click the dialog or the frozen screen once, then keep typing.
+On some Wayland setups, the save window or the next capture doesn't get your keyboard. Click it once, then keep typing.
 
 ## It says the capture key is taken when the app starts
 
-Another app owns that key. Pick a different one from the menu bar → **Change hotkey…**
+Another app already uses that key. Pick a different one: Snapit icon → **Change hotkey…**
 
 ## It says "Ignoring broken settings"
 
-The settings file has a syntax error. Snapit runs with the defaults and leaves the file alone. Fix the file, or delete it and Snapit creates a new one:
+Something in Snapit's settings file is wrong. Snapit runs with its normal settings and doesn't touch your file. Fix the file, or just delete it and Snapit makes a new one:
 
 - macOS: `~/Library/Application Support/io.github.ngtrthvu3007.Snapit/config.json`
 - Linux: `~/.config/io.github.ngtrthvu3007.Snapit/config.json`
 
 ## Is there a Windows version, or upload-and-share links?
 
-Not yet. Snapit stays small: capture, annotate, copy, save. If you need more, open an issue on GitHub.
+Not yet. Snapit keeps it simple: capture, draw, copy, save. Want more? Tell us in an issue on GitHub.
 
 ## Still stuck?
 
-[Open an issue on GitHub](https://github.com/ngtrthvu3007/snapit/issues/new/choose), even if you're not sure it's a bug. The form asks for your Snapit version and system; add what you did and what happened. For a security problem, see [Security](./security.md#reporting-a-problem) instead.
+[Open an issue on GitHub](https://github.com/ngtrthvu3007/snapit/issues/new/choose), even if you're not sure it's a bug. The form asks for your Snapit version and system. Then just say what you did and what happened. For a security problem, see [Security](./security.md#reporting-a-problem) instead.

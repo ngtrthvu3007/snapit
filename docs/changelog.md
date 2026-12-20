@@ -1,22 +1,26 @@
+---
+description: "What changed in each Snapit version, with links to the downloads."
+---
+
 # Changelog
 
-Every version is on the [Releases page](https://github.com/ngtrthvu3007/snapit/releases), with the files to download.
+You can download every version from the [Releases page](https://github.com/ngtrthvu3007/snapit/releases). Want to hear about new versions? Add the [releases feed](https://github.com/ngtrthvu3007/snapit/releases.atom) to your RSS reader.
 
 ## 1.0.1-beta.2 · December 20, 2026
 
-- <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>A</kbd> selects the whole screen while it's frozen.
-- **Copy screen** in the menu bar icon, or `snapit --capture-screen` on Linux, copies the main screen and saves it to Pictures without selecting.
-- A notification confirms every copy, and says where a quick snapshot was saved.
-- Security: release files come with `SHA256SUMS`; on macOS other programs can no longer trigger `--capture-screen`; tighter release build. Details in [Security](./security.md#review-december-2026).
-- Dependency updates.
+- <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>A</kbd> selects the whole screen.
+- New **Copy screen** in the Snapit icon (or `snapit --capture-screen` on Linux): copies your whole screen and saves it to Pictures, no selecting.
+- A small message tells you when a picture is copied, and where Copy screen saved it.
+- Safer: downloads come with `SHA256SUMS` so you can check them, and on a Mac other programs can't make Snapit take screenshots anymore. More in [Security](./security.md#review-december-2026).
+- Updated the parts Snapit is built on.
 
 ## 1.0.1-beta.1 · December 19, 2026
 
 The first public beta.
 
-- Press one key and every screen freezes: <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>2</kbd> on macOS, <kbd>PrintScreen</kbd> on Linux, or a key you pick from the menu bar icon.
-- Select an area, then move or resize it.
-- Draw with pen, line, arrow, rectangle, highlighter and text, in 8 colours or your own; undo.
-- Copy with <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>C</kbd> or save a PNG with <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>S</kbd>, at the screen's real resolution.
-- Starts at login; on Wayland, bind `snapit --capture` to a key.
-- Downloads: universal `.dmg` for macOS 13+, `.deb` and `.AppImage` for Linux.
+- Press one key and your screen freezes: <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>2</kbd> on macOS, <kbd>PrintScreen</kbd> on Linux, or a key you pick from the menu bar icon.
+- Drag over what you want, then move it or change its size.
+- Draw with pen, line, arrow, box, highlighter and text, in 8 colours or your own. Undo anytime.
+- Copy with <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>C</kbd> or save a picture with <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>S</kbd>, as sharp as your screen.
+- Opens by itself when you log in. On [Wayland](./install.md#setting-the-capture-key-on-wayland), set a key to run `snapit --capture`.
+- Downloads: `.dmg` for Mac (macOS 13+), `.deb` and `.AppImage` for Linux.

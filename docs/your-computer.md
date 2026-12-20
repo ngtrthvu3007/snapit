@@ -1,24 +1,28 @@
+---
+description: "Every file, setting and permission Snapit uses on macOS and Linux, how to change each one, and how to remove Snapit completely."
+---
+
 # What Snapit does on your computer
 
-Everything Snapit creates, changes or asks for, where it lives, and how to change or undo it. You decide; nothing here is hidden.
+Here is everything Snapit adds, changes or asks for, where to find it, and how to change or undo it. It's your computer, so you decide.
 
 ## At a glance
 
-| What                   | Where                                                                                                                                                 | How to change it                                                                             |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Settings file          | macOS: `~/Library/Application Support/io.github.ngtrthvu3007.Snapit/config.json`<br>Linux: `~/.config/io.github.ngtrthvu3007.Snapit/config.json` | Menu bar icon, or edit the file ([below](#the-settings-file))                                |
-| Start at login         | macOS: `~/Library/LaunchAgents/Snapit.plist`<br>Linux: `~/.config/autostart/Snapit.desktop`                                                         | Menu bar icon → **Start at login**                                                           |
-| Capture key            | Saved in the settings file. On Wayland, in your desktop's keyboard settings                                                                           | Menu bar icon → **Change hotkey…**, or your keyboard settings on Wayland                     |
-| Copied screenshots     | Your clipboard, until you copy something else                                                                                                         | Nothing to clean up                                                                          |
-| Saved screenshots      | Where you choose in the save dialog; quick snapshots go to **Pictures** as `Snapit_<date>_<time>.png`                                                 | Move or delete them like any file                                                            |
-| Notifications          | Your system's notification list, after each copy                                                                                                      | Your system's notification settings or Do Not Disturb                                        |
-| Screen permission      | macOS: **Privacy & Security → Screen Recording**. GNOME on Wayland: asked once, remembered by the desktop                                            | Turn it off there; Snapit then can't capture until you allow it again                       |
+| What              | Where                                                                                                                                             | How to change it                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Settings file     | macOS: `~/Library/Application Support/io.github.ngtrthvu3007.Snapit/config.json`<br>Linux: `~/.config/io.github.ngtrthvu3007.Snapit/config.json` | Snapit icon, or edit the file ([see below](#the-settings-file))        |
+| Start at login    | macOS: `~/Library/LaunchAgents/Snapit.plist`<br>Linux: `~/.config/autostart/Snapit.desktop`                                                     | Snapit icon → **Start at login**                                       |
+| Capture key       | In the settings file. On [Wayland](./install.md#setting-the-capture-key-on-wayland), in your desktop's keyboard settings                                                                             | Snapit icon → **Change hotkey…**, or your keyboard settings on Wayland |
+| Copied pictures   | Your clipboard, until you copy something else                                                                                                     | Nothing to clean up                                                    |
+| Saved pictures    | Wherever you save them. **Copy screen** saves to **Pictures** as `Snapit_<date>_<time>.png`                                                       | Move or delete them like any file                                      |
+| Notifications     | Your system's notification list, after each copy                                                                                                  | Your notification settings, or Do Not Disturb                          |
+| Screen permission | macOS: **Privacy & Security → Screen Recording**. GNOME on Wayland: asked once, then remembered                                                  | Turn it off there. Snapit can't capture until you allow it again       |
 
-That's the whole list. Snapit has no background service besides the menu bar icon, never connects to the internet, and keeps captures in memory only until you copy, save or cancel. See [Privacy](./privacy.md).
+That's all of it. Only Snapit's icon runs in the background. It never goes online, and keeps your capture in memory only until you copy, save or cancel. See [Privacy](./privacy.md).
 
 ## The settings file
 
-Snapit creates it on first run:
+Snapit makes it the first time it runs. It looks like this:
 
 ```json
 {
@@ -27,26 +31,26 @@ Snapit creates it on first run:
 }
 ```
 
-- `hotkey`: the capture key. Examples: `"PrintScreen"`, `"F9"`, `"Control+Shift+KeyS"`, `"CommandOrControl+Shift+2"` (the macOS default). The easiest way to change it is **Change hotkey…**, which checks that the key is free.
-- `autostart_initialized`: Snapit turns Start at login on once, the first time it runs, and records that here so it never turns it back on after you switched it off. Leave it as is.
+- `hotkey`: your capture key. For example `"PrintScreen"`, `"F9"`, `"Control+Shift+KeyS"`, or `"CommandOrControl+Shift+2"` (the Mac default). The easy way to change it is **Change hotkey…**, which also checks the key is free.
+- `autostart_initialized`: Snapit turns on Start at login only once, the first time. This line remembers that, so it never turns it back on after you switched it off. Leave it alone.
 
-To edit it by hand, quit Snapit first (menu bar icon → **Quit**), save the file, then open Snapit again. If the file has a mistake, Snapit says so, runs with the defaults and leaves your file alone. Delete the file to start over.
+Want to edit it by hand? Quit Snapit first (icon → **Quit**), save the file, then open Snapit again. If you make a mistake, Snapit tells you, uses its normal settings and leaves your file as it is. Delete the file to start fresh.
 
 ## Turning things off
 
-- **Start at login:** menu bar icon → **Start at login**. Snapit remembers the choice.
-- **Notifications:** turn them off for Snapit in your system's notification settings, or use Do Not Disturb. Copying and saving work the same without them.
-- **Capture permission:** remove it under Screen Recording (macOS). On GNOME, the answer is stored by the desktop's screenshot portal.
-- **Quick snapshots in Pictures:** use the capture key and <kbd>Ctrl</kbd> <kbd>C</kbd> instead of **Copy screen**; only Copy screen writes a file on its own.
+- **Start at login:** Snapit icon → **Start at login**. Snapit remembers your choice.
+- **Notifications:** turn them off for Snapit in your notification settings, or use Do Not Disturb. Copying and saving still work.
+- **Screen permission:** remove it under Screen Recording on a Mac. On GNOME, your desktop keeps the answer.
+- **Pictures saved by Copy screen:** use the capture key and <kbd>Ctrl</kbd> <kbd>C</kbd> instead. Only **Copy screen** saves a file by itself.
 
 ## Removing Snapit completely
 
-1. Quit Snapit: menu bar icon → **Quit**.
+1. Quit Snapit: icon → **Quit**.
 2. Remove the app:
    - macOS: drag **Snapit** from Applications to the Bin.
    - Ubuntu, Debian: `sudo apt remove snapit`
    - AppImage: delete the file.
-3. Delete what it left behind:
+3. Delete what's left:
 
    ::: code-group
 
@@ -62,6 +66,6 @@ To edit it by hand, quit Snapit first (menu bar icon → **Quit**), save the fil
 
    :::
 
-4. On Wayland, remove the shortcuts you added in your keyboard settings. On macOS, remove Snapit from **Screen Recording**.
+4. On Wayland, remove the shortcuts you added in your keyboard settings. On a Mac, remove Snapit from **Screen Recording**.
 
-Your saved screenshots stay where they are.
+Your saved pictures stay where they are.
