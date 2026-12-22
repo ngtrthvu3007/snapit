@@ -26,7 +26,7 @@ import { withBase } from "vitepress";
 
 4. Xong thì bấm <kbd>⌘</kbd> <kbd>C</kbd> để copy, qua chỗ khác dán vào là được. Sẽ có thông báo nhỏ hiện lên cho bạn biết ảnh đã copy. Còn muốn lưu thành file ảnh thì bấm <kbd>⌘</kbd> <kbd>S</kbd>.
 
-Máy cắm nhiều màn hình thì màn hình nào cũng đứng lại, bạn khoanh ở màn hình nào cũng được.
+Máy cắm nhiều màn hình thì màn hình nào cũng đứng lại, bạn khoanh ở màn hình nào cũng được. Có điều mỗi lần chỉ khoanh được trong một màn hình thôi, kéo tới mép màn hình là vùng khoanh dừng lại.
 
 ## Vài ví dụ {#examples}
 

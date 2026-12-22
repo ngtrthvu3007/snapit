@@ -26,7 +26,7 @@ import { withBase } from "vitepress";
 
 4. Press <kbd>⌘</kbd> <kbd>C</kbd> to copy it, then paste it anywhere. A small message pops up to say it's copied. Press <kbd>⌘</kbd> <kbd>S</kbd> to save it as a picture file instead.
 
-Got more than one screen? Each one freezes. Select on whichever you like.
+Got more than one screen? Each one freezes. Select on whichever you like, but one screen at a time: a selection stops at the edge of its screen.
 
 ## Examples
 

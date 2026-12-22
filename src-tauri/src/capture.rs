@@ -164,13 +164,12 @@ fn fail(app: &AppHandle, message: &str) {
     report(app, message);
 }
 
-/// In a strict snap on Wayland, screenshots go through the desktop portal. Its one-time
-/// "allow screenshots?" question only shows while a Snapit window has focus, and the tray
-/// has none, so a failed capture opens the "Allow screenshots" window instead of an error.
+/// On Wayland, screenshots go through the desktop portal. Its one-time "allow screenshots?"
+/// question only shows while a Snapit window has focus, and the tray has none, so a failed
+/// capture opens the "Allow screenshots" window instead of an error. Not only in the snap:
+/// GNOME asks the same of a .deb started from the menu or at login.
 fn report(app: &AppHandle, message: &str) {
-    let in_snap = std::env::var_os("SNAP").is_some();
-    let wayland = std::env::var("XDG_SESSION_TYPE").as_deref() == Ok("wayland");
-    if !(in_snap && wayland) {
+    if std::env::var("XDG_SESSION_TYPE").as_deref() != Ok("wayland") {
         return show_error(app, message);
     }
 
