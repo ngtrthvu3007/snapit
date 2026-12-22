@@ -37,7 +37,7 @@ Thấy chữ `OK` hiện sau tên file là yên tâm dùng. Còn nếu báo lỗ
 Nếu máy bạn có sẵn [GitHub CLI](https://cli.github.com/) (lệnh `gh`) thì còn một cách nữa: hỏi thẳng GitHub xem file này có đúng là file đã phát hành cho phiên bản đó không:
 
 ```sh
-gh release verify-asset v1.0.1-beta.4 ./Snapit_1.0.1-beta.4_amd64.deb -R ngtrthvu3007/snapit
+gh release verify-asset v1.0.1-beta.5 ./Snapit_1.0.1-beta.5_amd64.deb -R ngtrthvu3007/snapit
 ```
 
 Nhớ đổi số phiên bản và tên file cho đúng với file bạn tải.

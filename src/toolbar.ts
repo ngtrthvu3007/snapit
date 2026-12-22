@@ -89,7 +89,7 @@ export function mountToolbar(editor: Editor, actions: ToolbarActions) {
   document.body.append(toolbar);
 
   function setColor(color: string) {
-    editor.color = color;
+    editor.setColor(color);
     customColor.value = color;
     syncActive();
   }

@@ -10,6 +10,8 @@ mod output;
 mod overlay;
 mod settings;
 mod tray;
+#[cfg(target_os = "linux")]
+mod wayland;
 
 #[cfg(test)]
 mod tests;

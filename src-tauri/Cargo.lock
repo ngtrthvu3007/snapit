@@ -4061,8 +4061,10 @@ dependencies = [
 name = "snapit"
 version = "0.0.0"
 dependencies = [
+ "ashpd",
  "chrono",
  "image",
+ "libwayshot-xcap",
  "objc2-app-kit",
  "serde",
  "serde_json",

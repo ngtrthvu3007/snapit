@@ -29,7 +29,7 @@ The first time, GNOME asks if Snapit may take screenshots, and Snapit waits for 
 
 ## On Wayland, the screen flashes before Snapit opens
 
-That's normal. On Wayland, apps aren't allowed to take screenshots by themselves, so Snapit asks your desktop to take one, and GNOME flashes the screen each time it does. Snapit can't turn the flash off. With more than one screen, you may see it once per screen. On X11 and macOS there is no flash.
+That's normal. On Wayland, apps aren't allowed to take screenshots by themselves, so Snapit asks your desktop to take one, and GNOME flashes the screen when it does. Snapit can't turn the flash off. On X11 and macOS there is no flash.
 
 ## No notification after copying
 
