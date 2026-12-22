@@ -4061,6 +4061,7 @@ dependencies = [
 name = "snapit"
 version = "0.0.0"
 dependencies = [
+ "ashpd",
  "chrono",
  "image",
  "objc2-app-kit",

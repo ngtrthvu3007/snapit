@@ -49,6 +49,7 @@ src/                     web pages: capture overlay and hotkey window
 src-tauri/src/
   lib.rs                 only wires modules together: plugins, commands, events
   capture.rs             screen capture, `Shots`, `CaptureGuard`, macOS permission
+  wayland.rs             Wayland capture: one portal picture, cut into monitors
   overlay.rs             open/close/hide/show overlays, the `shot://` scheme
   output.rs              `copy_png`, `save_png`, `OutputLock`, the save folder
   hotkey.rs              global shortcut, changing it at runtime
@@ -77,7 +78,7 @@ Pure logic (rect math, toolbar placement, export size, shortcut strings) doesn't
 - **Saving:** Rust hides the overlays → opens the dialog → closes them once saved; on cancel or error the overlays come back with the drawing intact. GTK doesn't add the extension, so `foo` is saved as `foo.png`, and only if that file doesn't exist yet.
 - **CSP** in `tauri.conf.json` only allows images from `'self'` and `shot:`, and IPC through `ipc:`. A new kind of resource needs a matching CSP entry.
 - **macOS:** overlays sit at window level 1000 to cover the menu bar and Dock; the app runs as an Accessory, so there is no Dock icon. Screen Recording permission is tied to the app's signature, so unsigned builds may lose it after every reinstall.
-- **Wayland:** no global shortcuts (users bind `snapit --capture` themselves), no window positioning (overlays go fullscreen on the builder to land on the right monitor). xcap calls the portal once per monitor; see the `ponytail:` comment in `capture.rs`.
+- **Wayland:** no global shortcuts (users bind `snapit --capture` themselves), no window positioning (overlays go fullscreen on the builder to land on the right monitor). `wayland.rs` asks the portal for one picture of the whole desktop and cuts each monitor out by its share, because xcap cuts with X11 coordinates and loses part of the screen at 125% or 150%. If the portal doesn't work, xcap is the fallback.
 - **Snap** (`snap/snapcraft.yaml`, strict, `core24` + the gnome extension): the shell's screenshot API is blocked, so xcap uses the portal. The portal only asks "allow screenshots?" while a Snapit window has focus, so a failed capture in a snap on Wayland opens the "Allow screenshots" window (`capture::report`). Build with `snapcraft pack`; it builds from committed files only.
 - **Dev builds never register a login item**; only release builds start at login.
 

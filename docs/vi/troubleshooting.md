@@ -29,7 +29,7 @@ Lần đầu tiên, GNOME sẽ hỏi bạn có cho Snapit chụp màn hình khô
 
 ## Dùng Wayland, màn hình chớp một cái rồi Snapit mới hiện {#on-wayland-the-screen-flashes-before-snapit-opens}
 
-Cái này bình thường, không phải lỗi đâu. Trên Wayland, app không được tự chụp màn hình, nên Snapit phải nhờ hệ thống chụp giùm, và mỗi lần chụp như vậy GNOME lại chớp màn hình một cái. Snapit không tắt cái chớp này được. Nếu bạn dùng nhiều màn hình thì có khi mỗi màn hình chớp một lần. Còn trên X11 và Mac thì không bị chớp.
+Cái này bình thường, không phải lỗi đâu. Trên Wayland, app không được tự chụp màn hình, nên Snapit phải nhờ hệ thống chụp giùm, và mỗi lần chụp như vậy GNOME lại chớp màn hình một cái. Snapit không tắt cái chớp này được. Còn trên X11 và Mac thì không bị chớp.
 
 ## Copy xong mà không thấy thông báo {#no-notification-after-copying}
 

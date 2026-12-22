@@ -70,6 +70,10 @@ export class Editor {
     canvas.addEventListener("pointerdown", (event) => this.onPointerDown(event));
     canvas.addEventListener("pointermove", (event) => this.onPointerMove(event));
     canvas.addEventListener("pointerup", () => this.onPointerUp());
+    // the system took the pointer away: end the drag, or it follows the mouse forever
+    canvas.addEventListener("pointercancel", () => this.onPointerUp());
+    // the webview's own menu has Reload, which would throw the drawing away
+    addEventListener("contextmenu", (event) => event.preventDefault());
 
     this.fitCanvas();
   }
@@ -95,6 +99,12 @@ export class Editor {
   selectAll() {
     this.selection = this.bounds;
     this.render();
+  }
+
+  /** Also recolours the text being typed, so it matches the committed shape. */
+  setColor(color: string) {
+    this.color = color;
+    this.textInput?.setColor(color);
   }
 
   undo() {
@@ -149,6 +159,11 @@ export class Editor {
   }
 
   private onPointerDown(event: PointerEvent) {
+    // left button, touch or pen tip only
+    if (event.button !== 0) {
+      return;
+    }
+
     // clicking elsewhere commits the text being typed
     if (this.textInput) {
       return this.commitText();

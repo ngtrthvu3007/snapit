@@ -1,6 +1,7 @@
 import { TEXT, TOOL_WIDTH } from "./constants";
 import { createElement } from "./dom";
 import type { Point } from "./geometry";
+import { isImeKey } from "./keyboard";
 
 /** Floating textarea for typing an annotation. */
 export class TextInput {
@@ -30,6 +31,11 @@ export class TextInput {
       // Esc and shortcuts while typing affect only the text box
       event.stopPropagation();
 
+      // Enter/Esc here pick or cancel an IME candidate, not the text box
+      if (isImeKey(event)) {
+        return;
+      }
+
       if (event.key === "Escape") {
         onCancel();
       } else if (event.key === "Enter" && !event.shiftKey) {
@@ -48,6 +54,10 @@ export class TextInput {
 
   get value(): string {
     return this.element.value;
+  }
+
+  setColor(color: string) {
+    this.element.style.color = color;
   }
 
   remove() {

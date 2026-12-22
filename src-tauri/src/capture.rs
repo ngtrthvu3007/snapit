@@ -14,6 +14,8 @@ use image::{
 use tauri::{AppHandle, Manager, WebviewWindow, image::Image};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
+#[cfg(target_os = "linux")]
+use crate::wayland;
 use crate::{
     dialog::{notify, show_error, to_message},
     output::{COPIED_TITLE, OutputLock, save_to_folder},
@@ -92,15 +94,17 @@ pub fn copy_screen(app: &AppHandle) {
 
     let app = app.clone();
     std::thread::spawn(move || {
-        let result = within(CAPTURE_TIMEOUT, capture_primary).and_then(|image| {
-            // a failed save still leaves the copy, so it's reported in the notification
-            let saved = save_to_folder(&app, &image);
-            let (width, height) = image.dimensions();
-            app.clipboard()
-                .write_image(&Image::new_owned(image.into_raw(), width, height))
-                .map_err(|error| format!("Copy failed: {error}"))?;
-            Ok(saved)
-        });
+        let capture_app = app.clone();
+        let result = within(CAPTURE_TIMEOUT, move || capture_primary(&capture_app))
+            .and_then(|image| {
+                // a failed save still leaves the copy, so it's reported in the notification
+                let saved = save_to_folder(&app, &image);
+                let (width, height) = image.dimensions();
+                app.clipboard()
+                    .write_image(&Image::new_owned(image.into_raw(), width, height))
+                    .map_err(|error| format!("Copy failed: {error}"))?;
+                Ok(saved)
+            });
         app.state::<CaptureGuard>().end();
 
         match result {
@@ -114,21 +118,28 @@ pub fn copy_screen(app: &AppHandle) {
 }
 
 // ponytail: primary monitor only; capture the one under the cursor if multi-monitor users ask
-fn capture_primary() -> Result<RgbaImage, String> {
+#[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
+fn capture_primary(app: &AppHandle) -> Result<RgbaImage, String> {
     ensure_permission()?;
 
     let monitors = xcap::Monitor::all().map_err(to_message)?;
-    let monitor = monitors
+    let primary = monitors
         .iter()
-        .find(|monitor| monitor.is_primary().unwrap_or(false))
-        .or(monitors.first())
-        .ok_or(NO_MONITORS_MESSAGE)?;
+        .position(|monitor| monitor.is_primary().unwrap_or(false))
+        .unwrap_or(0);
+    let monitor = monitors.get(primary).ok_or(NO_MONITORS_MESSAGE)?;
+
+    #[cfg(target_os = "linux")]
+    if let Some(mut screens) = wayland::capture(app, &monitors)? {
+        return Ok(screens.swap_remove(primary).image);
+    }
 
     monitor.capture_image().map_err(to_message)
 }
 
 fn capture_and_open(app: AppHandle) {
-    let shots = match within(CAPTURE_TIMEOUT, capture_all) {
+    let capture_app = app.clone();
+    let shots = match within(CAPTURE_TIMEOUT, move || capture_all(&capture_app)) {
         Ok(shots) => shots,
         Err(message) => return fail(&app, &message),
     };
@@ -178,9 +189,12 @@ pub async fn allow_screenshots(
     app: AppHandle,
     window: WebviewWindow,
 ) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(|| within(CAPTURE_TIMEOUT, capture_primary))
-        .await
-        .map_err(to_message)??;
+    let capture_app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        within(CAPTURE_TIMEOUT, move || capture_primary(&capture_app))
+    })
+    .await
+    .map_err(to_message)??;
 
     let _ = window.destroy();
     trigger(&app);
@@ -215,12 +229,29 @@ pub(crate) fn require_monitors(shots: Vec<Shot>) -> Result<Vec<Shot>, String> {
     }
 }
 
-fn capture_all() -> Result<Vec<Shot>, String> {
+#[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
+fn capture_all(app: &AppHandle) -> Result<Vec<Shot>, String> {
     ensure_permission()?;
 
-    // ponytail: on Wayland xcap calls the portal once per monitor;
-    // if that shows N dialogs, capture once and crop
     let monitors = xcap::Monitor::all().map_err(to_message)?;
+
+    #[cfg(target_os = "linux")]
+    if let Some(screens) = wayland::capture(app, &monitors)? {
+        let shots = screens
+            .iter()
+            .map(|screen| {
+                Ok(Shot {
+                    left: screen.center.0,
+                    top: screen.center.1,
+                    width: screen.size.0,
+                    height: screen.size.1,
+                    png: encode_png_fast(&screen.image)?,
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        return require_monitors(shots);
+    }
+
     let shots = monitors
         .iter()
         .map(capture_monitor)
