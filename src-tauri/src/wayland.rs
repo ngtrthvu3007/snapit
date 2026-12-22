@@ -1,6 +1,8 @@
 //! Wayland capture. The portal returns one picture of the whole desktop. xcap cuts monitors
 //! out of it with X11 coordinates, which at 125% or 150% are smaller than the picture, so part
 //! of the screen goes missing. Here each monitor is cut by its share of the desktop instead.
+//! GNOME draws that picture at the highest scale of all monitors, so a monitor at a lower
+//! scale comes out bigger than it is and is shrunk back to its own pixels.
 
 use ashpd::desktop::{ResponseError, screenshot::Screenshot};
 use image::{RgbaImage, imageops};
@@ -118,13 +120,30 @@ pub fn capture(
     };
 
     let pixels = Area::new(0, 0, picture.width(), picture.height());
+    let physical = physical_sizes();
     let screens = areas
         .iter()
-        .map(|area| {
+        .zip(monitors)
+        .map(|(area, monitor)| {
             let window = area.rescale(desktop, windows);
             let center = window.center();
+            let mut image = area.rescale(desktop, pixels).crop(&picture);
+            let own = monitor
+                .name()
+                .ok()
+                .and_then(|name| physical.get(&name).copied());
+            if let Some((width, height)) =
+                own.and_then(|size| fit(image.dimensions(), size))
+            {
+                image = imageops::resize(
+                    &image,
+                    width,
+                    height,
+                    imageops::FilterType::CatmullRom,
+                );
+            }
             Screen {
-                image: area.rescale(desktop, pixels).crop(&picture),
+                image,
                 center,
                 size: window_areas
                     .iter()
@@ -135,6 +154,36 @@ pub fn capture(
         })
         .collect();
     Ok(Some(screens))
+}
+
+/// Each monitor's real pixels by its name, which X11 and Wayland share. Empty if the
+/// compositor won't say, and then the pictures just keep the highest scale.
+fn physical_sizes() -> std::collections::HashMap<String, (u32, u32)> {
+    let Ok(connection) = libwayshot_xcap::WayshotConnection::new() else {
+        return Default::default();
+    };
+    connection
+        .get_all_outputs()
+        .iter()
+        .map(|output| {
+            let size = output.physical_size;
+            (output.name.clone(), (size.width, size.height))
+        })
+        .collect()
+}
+
+/// The monitor's own size when the cut is bigger, turned to match a rotated cut (Wayland
+/// reports the panel's size unrotated). None when there's nothing to shrink.
+fn fit(
+    (width, height): (u32, u32),
+    (own_width, own_height): (u32, u32),
+) -> Option<(u32, u32)> {
+    let own = if (width > height) == (own_width > own_height) {
+        (own_width, own_height)
+    } else {
+        (own_height, own_width)
+    };
+    (own.0 < width).then_some(own)
 }
 
 /// The monitors in window coordinates; xcap's are divided by the scale once too often on GNOME.
@@ -193,6 +242,16 @@ mod tests {
         let screen = Area::new(0, 0, 1536, 864);
         let pixels = Area::new(0, 0, 1920, 1080);
         assert_eq!(screen.rescale(screen, pixels), pixels);
+    }
+
+    #[test]
+    fn lower_scale_monitor_shrinks_to_its_own_pixels() {
+        // 1920×1080 at 100% next to a 150% monitor: the picture gives it 2880×1620
+        assert_eq!(fit((2880, 1620), (1920, 1080)), Some((1920, 1080)));
+        // the monitor with the highest scale already matches
+        assert_eq!(fit((1920, 1080), (1920, 1080)), None);
+        // a portrait monitor: Wayland still says 1920×1080
+        assert_eq!(fit((1620, 2880), (1920, 1080)), Some((1080, 1920)));
     }
 
     #[test]

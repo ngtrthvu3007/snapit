@@ -4064,6 +4064,7 @@ dependencies = [
  "ashpd",
  "chrono",
  "image",
+ "libwayshot-xcap",
  "objc2-app-kit",
  "serde",
  "serde_json",
