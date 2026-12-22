@@ -6,6 +6,17 @@ description: "Mỗi phiên bản Snapit có gì mới, kèm link tải."
 
 Mọi phiên bản đều tải được ở [trang Releases](https://github.com/ngtrthvu3007/snapit/releases). Muốn biết ngay khi có bản mới thì thêm [link RSS này](https://github.com/ngtrthvu3007/snapit/releases.atom) vào app đọc tin (RSS reader) của bạn.
 
+## 1.0.1-beta.5 · 22/12/2026
+
+- Trên Wayland để 125% hay 150%, Snapit giờ chụp đủ cả màn hình. Trước đây có khi bị mất một phần.
+- Cắm hai màn hình để cỡ khác nhau (ví dụ 100% và 150%) thì ảnh của mỗi màn vẫn đúng kích thước thật, không còn bị to ra.
+- Dùng nhiều màn hình trên Wayland thì màn hình chỉ chớp một lần, không còn mỗi màn chớp một lần.
+- Trên GNOME, Snapit cài bằng file `.deb` giờ sẽ hỏi "cho phép chụp màn hình không?" khi cần, thay vì báo lỗi "Cannot find required wayland protocol".
+- Bấm chuột phải không còn hiện menu có thể làm mất hình đang vẽ, và kéo chuột không còn bị dính theo chuột mãi.
+- Gõ bằng bộ gõ (tiếng Nhật, tiếng Trung, tiếng Việt…): Enter và Esc dùng để chọn hoặc bỏ chữ gợi ý, không còn làm đóng ô gõ chữ.
+- Đổi màu lúc đang gõ chữ thì chữ đang gõ cũng đổi màu theo.
+- Mỗi lần chỉ khoanh được trong một màn hình; giờ có ghi trong [Cách dùng](./usage.md#capture).
+
 ## 1.0.1-beta.4 · 20/12/2026
 
 - Chọn được nơi lưu ảnh: bấm biểu tượng Snapit → **Save folder…**. Cả Save lẫn Copy screen đều lưu vào đó.

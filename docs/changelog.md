@@ -6,6 +6,17 @@ description: "What changed in each Snapit version, with links to the downloads."
 
 You can download every version from the [Releases page](https://github.com/ngtrthvu3007/snapit/releases). Want to hear about new versions? Add the [releases feed](https://github.com/ngtrthvu3007/snapit/releases.atom) to your RSS reader.
 
+## 1.0.1-beta.5 · December 22, 2026
+
+- On Wayland at 125% or 150%, Snapit now captures the whole screen. Before, part of it could go missing.
+- With two screens at different sizes (say 100% and 150%), each picture keeps its screen's real size instead of coming out too big.
+- With more than one screen on Wayland, the screen flashes once instead of once per screen.
+- On GNOME, Snapit installed from the `.deb` now asks "allow screenshots?" when it needs to, instead of showing "Cannot find required wayland protocol".
+- Right-click no longer opens a menu that could throw your drawing away, and a drag can't get stuck following the mouse.
+- Typing with an input method (Japanese, Chinese, Vietnamese…): Enter and Esc pick or cancel a suggestion instead of closing the text box.
+- Changing the colour while typing also changes the text you're typing.
+- A selection stays on one screen; this is now said in [How to use](./usage.md#capture).
+
 ## 1.0.1-beta.4 · December 20, 2026
 
 - Pick where pictures go: click the Snapit icon → **Save folder…**. Save and Copy screen both use it.
